@@ -643,6 +643,8 @@ body { font-synthesis: none; }
 .v40-tarjeta { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; padding: 16px 16px calc(var(--alto-barra, 76px) + 24px);
   background: rgba(5, 6, 8, 0.55); }
 .v40-tarjeta[hidden] { display: none; }
+/* Con la bienvenida a la vista no se ve ninguna etiqueta detrás (la ayuda de gestos ya las oculta con .con-guia) */
+.anim-marco:has(#v40-hola:not([hidden])) .guias { visibility: hidden; }
 .v40-caja { width: min(440px, 100%); background: #0b0f17; color: #ffffff; border: 1px solid rgba(92, 200, 255, 0.55); border-radius: 16px;
   padding: 22px 22px 18px; box-shadow: 0 0 0 1px rgba(92, 200, 255, 0.12), 0 18px 50px rgba(0, 0, 0, 0.6); font-family: var(--texto); }
 .v40-caja h2 { margin: 0 0 8px; color: #ffffff; }
@@ -1957,6 +1959,7 @@ window.zoomSolidWorks = function (o) {
   // la primera vez: se abre cuando el visor está de verdad en pantalla (en la FF se llega bajando; el observer de
   // carga mira 300 px antes y la guía corría sin que nadie la viera)
   function pedirGuia() {
+    return;   /* Versus: la abre «Empezar», después de la bienvenida */
     if (guiaVista()) return;
     const ob = new IntersectionObserver(function (es) {
       if (!es.some(aMedias)) return;
