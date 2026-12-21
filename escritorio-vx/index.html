@@ -595,6 +595,33 @@ dialog.lupa::backdrop { background: rgba(0, 0, 0, 0.6); }
 .vs-vel-menu button:hover { background: rgba(255, 255, 255, 0.08); }
 .vs-vel-btn:focus-visible, .vs-vel-menu button:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
 
+/* números de pieza en círculo (#1064): el número como texto normal, con la misma letra, dentro de un círculo de 1 px del
+   alto del texto. Con dos cifras (10, 11, 12) la cifra se cierra un poco para que siga siendo un círculo */
+.pz { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  width: 1.5em; height: 1.5em; margin: 0 0.06em; padding: 0; border: 1px solid currentColor; border-radius: 50%;
+  font: inherit; font-size: 0.76em; font-weight: 600; line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums;
+  vertical-align: 0.12em; text-transform: none; white-space: nowrap; }
+.pz.pz2 { font-size: 0.66em; width: 1.73em; height: 1.73em; letter-spacing: -0.03em; }
+.cod .pz, .eti-anim b.pz, .anim-b-i .pz { margin: 0; }
+.eti-anim b.pz { margin-right: 6px; vertical-align: 0.06em; }
+.anim-b-i .pz { font-size: 0.72em; vertical-align: 0.1em; }
+
+/* pausa con mensaje: la animación espera la flecha › (Jon, 23-nov) */
+.vs-pausa { position: absolute; left: 0; right: 0; bottom: calc(var(--alto-barra, 76px) + 16px); z-index: 4; display: flex; justify-content: center;
+  padding: 0 16px; pointer-events: none; }
+.vs-pausa[hidden] { display: none; }
+.vs-pausa-caja { width: min(440px, 100%); background: #0b0f17; color: #ffffff; border: 1px solid rgba(92, 200, 255, 0.55); border-left: 4px solid #5cc8ff;
+  border-radius: 14px; padding: 14px 16px 12px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6); font-family: var(--texto); }
+.vs-pausa-caja p { margin: 0; }
+.vs-pausa-t { font-family: var(--titulo-marca); text-transform: uppercase; letter-spacing: 0.02em; font-size: 0.95rem; line-height: 1.35; margin-bottom: 6px !important; }
+.vs-pausa-x { font-size: 1rem; line-height: 1.5; color: #e6edf5; }
+.vs-pausa-sigue { margin-top: 10px !important; font-size: 0.9375rem; line-height: 1.45; color: #5cc8ff; font-weight: 550; }
+.vs-pausa-f { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 6px; background: #5cc8ff; color: #04131d; font-weight: 600; line-height: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .solo-armado .anim-b-flecha.fuerte.vs-espera { animation: vs-espera 1.6s ease-in-out infinite; }
+  @keyframes vs-espera { 0%, 100% { box-shadow: 0 0 0 0 rgba(92, 200, 255, 0.55); } 50% { box-shadow: 0 0 0 10px rgba(92, 200, 255, 0); } }
+}
+
 /* tipografías de Versus (David Bernal, 17-nov): IBM Plex Sans en todo, también en las letras y cantidades (con cifras
    tabulares, a su tamaño: la reducción del motor es para una monoespaciada), y Michroma en mayúsculas para los títulos,
    como el manual y la caja usan su letra de títulos. Michroma trae un solo peso: sin negrita inventada */
@@ -688,15 +715,6 @@ body { font-synthesis: none; }
 }
 /* en el celular las etiquetas 3D también llevan la cantidad del paso (×1, ×2), como a lo ancho */
 @media (max-width: 640px) { .eti-anim .m { display: inline; margin-left: 4px; } }
-/* números de pieza en círculo dibujado (como las publicadas, #1064): ⑩ ⑪ ⑫ salían de otra fuente, más chicos que ① a ⑨.
-   El número va como texto normal dentro de un círculo de 1 px; con dos cifras la cifra se cierra un poco */
-.pz { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
-  width: 1.5em; height: 1.5em; margin: 0 0.06em; padding: 0; border: 1px solid currentColor; border-radius: 50%;
-  font: inherit; font-size: 0.76em; font-weight: 600; line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums;
-  vertical-align: 0.12em; text-transform: none; white-space: nowrap; }
-.pz.pz2 { font-size: 0.66em; width: 1.73em; height: 1.73em; letter-spacing: -0.03em; }
-.anim-lista .cod .pz { margin: 0; font-size: 0.85em; }
-.eti-anim b .pz { margin: 0 2px 0 0; vertical-align: 0.06em; }
 /* la tarjeta final: en el celular las redes van una por línea, sin el «·» que quedaba suelto al final de la línea */
 @media (max-width: 640px) {
   .v40-redes { display: flex; flex-wrap: wrap; column-gap: 18px; }
@@ -756,7 +774,7 @@ body { font-synthesis: none; }
           <p class="anim-gestos-pie"><span data-pie-tactil>Toca la pantalla para empezar</span><span data-pie-mouse>Haz clic para empezar</span></p>
         </div>
         <div class="v40-marca" aria-hidden="true"><svg role="img" aria-label="Versus" focusable="false" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 412 72" xml:space="preserve"><g>	<polygon fill="#FFFFFF" points="26,1.5 82,1.5 66.7,28.6 61,19.7 66.1,10.7 42.9,10.7 60.8,39.3 43.3,70.5 1.2,1.5 12.5,1.5   43,50.9 49.7,39.3  "></polygon>	<g>		<path fill="#FFFFFF" d="M162.6,13.6l-20.9,42.6c-0.3,0.7-0.8,1.2-1.5,1.6c-0.6,0.4-1.4,0.6-2.1,0.6c-0.8,0-1.5-0.2-2.1-0.6   c-0.6-0.4-1.1-0.9-1.5-1.6l-20.9-42.6h9l15.5,31.8l15.6-31.8H162.6z"></path>		<path fill="#FFFFFF" d="M207,57.8h-28.9c-1.1,0-2.3-0.2-3.6-0.6c-1.3-0.4-2.5-1-3.6-1.9c-1.1-0.9-2.1-2.1-2.8-3.5   c-0.7-1.4-1.1-3.2-1.1-5.2V17.7c0-0.6,0.1-1.1,0.3-1.6c0.2-0.5,0.5-0.9,0.8-1.3c0.4-0.4,0.8-0.7,1.3-0.9c0.5-0.2,1-0.3,1.6-0.3h36   v8h-32.1v24.9c0,1,0.3,1.8,0.8,2.4c0.6,0.6,1.4,0.8,2.4,0.8H207V57.8z M203.4,39.7h-25.3v-8.1h25.3V39.7z"></path>		<path fill="#FFFFFF" d="M258.8,28.5c0,1.8-0.2,3.5-0.7,4.9c-0.5,1.4-1.1,2.7-1.8,3.8c-0.8,1.1-1.7,2-2.7,2.8   c-1,0.8-2.1,1.4-3.2,1.9c-1.1,0.5-2.2,0.9-3.3,1.1c-1.1,0.2-2.2,0.3-3.2,0.3l16.7,14.4h-12.4l-16.7-14.4h-5.8v-8H244   c1-0.1,1.9-0.3,2.8-0.6c0.8-0.3,1.5-0.8,2.2-1.4c0.6-0.6,1.1-1.3,1.4-2.1c0.3-0.8,0.5-1.7,0.5-2.8v-5c0-0.5-0.1-0.8-0.2-1   c-0.1-0.2-0.3-0.4-0.4-0.5c-0.2-0.1-0.4-0.2-0.6-0.2c-0.2,0-0.4,0-0.5,0h-26.4v36.1h-8V17.7c0-0.6,0.1-1.1,0.3-1.6   c0.2-0.5,0.5-0.9,0.8-1.3c0.4-0.4,0.8-0.7,1.3-0.9c0.5-0.2,1-0.3,1.6-0.3h30.4c1.8,0,3.3,0.3,4.5,1c1.2,0.6,2.2,1.5,3,2.4   c0.8,1,1.3,2,1.7,3.2c0.3,1.1,0.5,2.2,0.5,3.2V28.5z"></path>		<path fill="#FFFFFF" d="M309.2,44.8c0,1.6-0.2,3-0.6,4.3c-0.4,1.3-0.9,2.4-1.6,3.3c-0.7,1-1.4,1.8-2.3,2.5   c-0.9,0.7-1.8,1.2-2.7,1.7c-0.9,0.4-1.9,0.7-2.9,1c-1,0.2-1.9,0.3-2.8,0.3h-30.9v-8h30.9c1.5,0,2.7-0.5,3.6-1.4   c0.9-0.9,1.3-2.1,1.3-3.6c0-0.7-0.1-1.4-0.3-2c-0.2-0.6-0.5-1.1-1-1.6c-0.4-0.5-0.9-0.8-1.5-1c-0.6-0.2-1.3-0.4-2-0.4H278   c-1.3,0-2.7-0.2-4.2-0.7c-1.5-0.5-2.9-1.2-4.2-2.2c-1.3-1-2.3-2.4-3.2-4c-0.9-1.7-1.3-3.7-1.3-6.1s0.4-4.4,1.3-6.1   c0.9-1.7,1.9-3,3.2-4c1.3-1,2.7-1.8,4.2-2.2c1.5-0.5,2.9-0.7,4.2-0.7h27.2v8H278c-1.5,0-2.7,0.5-3.6,1.4c-0.9,0.9-1.3,2.1-1.3,3.7   c0,1.5,0.4,2.8,1.3,3.6c0.9,0.9,2,1.3,3.6,1.3h18.4h0.1c0.9,0,1.8,0.1,2.7,0.4c1,0.2,1.9,0.5,2.9,1c1,0.5,1.9,1,2.7,1.7   c0.9,0.7,1.6,1.5,2.3,2.5c0.7,1,1.2,2.1,1.6,3.3C309,41.8,309.2,43.2,309.2,44.8z"></path>		<path fill="#FFFFFF" d="M359.1,53.7c0,0.6-0.1,1.1-0.3,1.6c-0.2,0.5-0.5,0.9-0.9,1.3c-0.4,0.4-0.8,0.6-1.3,0.8   c-0.5,0.2-1,0.3-1.6,0.3h-18c-1.7,0-3.4-0.2-5.2-0.6c-1.7-0.4-3.4-0.9-5.1-1.7s-3.2-1.7-4.6-2.9c-1.4-1.2-2.7-2.6-3.8-4.2   c-1.1-1.6-1.9-3.5-2.5-5.6c-0.6-2.1-0.9-4.4-0.9-7V13.6h8v22.1c0,2.3,0.3,4.2,0.9,5.7c0.6,1.6,1.4,2.9,2.4,3.9c1,1,2,1.9,3.2,2.5   c1.1,0.6,2.2,1,3.3,1.3c1,0.3,1.9,0.5,2.7,0.5c0.8,0.1,1.3,0.1,1.6,0.1h14.1V13.6h8V53.7z"></path>		<path fill="#FFFFFF" d="M410.8,44.8c0,1.6-0.2,3-0.6,4.3c-0.4,1.3-0.9,2.4-1.6,3.3c-0.7,1-1.4,1.8-2.3,2.5   c-0.9,0.7-1.8,1.2-2.7,1.7c-0.9,0.4-1.9,0.7-2.9,1c-1,0.2-1.9,0.3-2.8,0.3h-30.9v-8h30.9c1.5,0,2.7-0.5,3.6-1.4   c0.9-0.9,1.3-2.1,1.3-3.6c0-0.7-0.1-1.4-0.3-2c-0.2-0.6-0.5-1.1-1-1.6c-0.4-0.5-0.9-0.8-1.5-1c-0.6-0.2-1.3-0.4-2-0.4h-18.4   c-1.3,0-2.7-0.2-4.2-0.7c-1.5-0.5-2.9-1.2-4.2-2.2c-1.3-1-2.3-2.4-3.2-4c-0.9-1.7-1.3-3.7-1.3-6.1s0.4-4.4,1.3-6.1   c0.9-1.7,1.9-3,3.2-4c1.3-1,2.7-1.8,4.2-2.2c1.5-0.5,2.9-0.7,4.2-0.7h27.2v8h-27.2c-1.5,0-2.7,0.5-3.6,1.4   c-0.9,0.9-1.3,2.1-1.3,3.7c0,1.5,0.4,2.8,1.3,3.6c0.9,0.9,2,1.3,3.6,1.3h18.4h0.1c0.9,0,1.8,0.1,2.7,0.4c1,0.2,1.9,0.5,2.9,1   c1,0.5,1.9,1,2.7,1.7c0.9,0.7,1.6,1.5,2.3,2.5c0.7,1,1.2,2.1,1.6,3.3C410.6,41.8,410.8,43.2,410.8,44.8z"></path>	</g></g></svg></div>
-        <div class="vs-vel" id="vs-vel"><button type="button" class="vs-vel-btn" id="vs-vel-btn" aria-expanded="false" aria-controls="vs-vel-menu" aria-label="Velocidad ×1">×1</button><ul class="vs-vel-menu" id="vs-vel-menu" aria-label="Velocidad de la animación" hidden><li><button type="button" data-vel="1" aria-pressed="false">×1</button></li><li><button type="button" data-vel="1.5" aria-pressed="false">×1,5</button></li><li><button type="button" data-vel="1.75" aria-pressed="false">×1,75</button></li><li><button type="button" data-vel="2" aria-pressed="false">×2</button></li></ul></div>
+        <div class="vs-vel" id="vs-vel"><button type="button" class="vs-vel-btn" id="vs-vel-btn" aria-expanded="false" aria-controls="vs-vel-menu" aria-label="Velocidad ×1">×1</button><ul class="vs-vel-menu" id="vs-vel-menu" aria-label="Velocidad de la animación" hidden><li><button type="button" data-vel="1" aria-pressed="false">×1</button></li><li><button type="button" data-vel="1.5" aria-pressed="false">×1,5</button></li><li><button type="button" data-vel="1.75" aria-pressed="false">×1,75</button></li><li><button type="button" data-vel="2" aria-pressed="false">×2</button></li></ul></div><div class="vs-pausa" id="vs-pausa" role="status" aria-live="polite" hidden><div class="vs-pausa-caja"><p class="vs-pausa-t" id="vs-pausa-t"></p><p class="vs-pausa-x" id="vs-pausa-x"></p><p class="vs-pausa-sigue">Cuando lo hayas hecho, toca la flecha <span class="vs-pausa-f" aria-hidden="true">›</span> para seguir.</p></div></div>
         <div class="v40-tarjeta" id="v40-hola" role="dialog" aria-modal="true" aria-labelledby="v40-hola-t" aria-describedby="v40-hola-d" hidden>
           <div class="v40-caja"><div class="v40-logo"><svg role="img" aria-label="Versus" focusable="false" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 268 196" xml:space="preserve"><g>	<polygon fill="#FFFFFF" points="94.6,1 213.7,1 181.3,58.7 169.2,39.8 180,20.7 130.6,20.7 168.7,81.5 131.6,147.8 42,1 65.9,1   130.9,106 145.1,81.3  "></polygon>	<g>		<path fill="#FFFFFF" d="M45,155l-18.7,38c-0.3,0.6-0.7,1.1-1.3,1.4c-0.6,0.4-1.2,0.5-1.9,0.5c-0.7,0-1.3-0.2-1.9-0.5   c-0.6-0.4-1-0.8-1.3-1.4L1.3,155h8l13.9,28.4L37,155H45z"></path>		<path fill="#FFFFFF" d="M84.7,194.4H58.9c-1,0-2.1-0.2-3.2-0.5c-1.2-0.3-2.3-0.9-3.3-1.7c-1-0.8-1.8-1.8-2.5-3.1   c-0.7-1.3-1-2.8-1-4.7v-25.8c0-0.5,0.1-1,0.3-1.4c0.2-0.4,0.4-0.8,0.8-1.2c0.3-0.3,0.7-0.6,1.1-0.8c0.4-0.2,0.9-0.3,1.4-0.3h32.2   v7.1H56v22.2c0,0.9,0.2,1.6,0.7,2.1c0.5,0.5,1.2,0.7,2.2,0.7h25.7V194.4z M81.5,178.3H58.9v-7.2h22.6V178.3z"></path>		<path fill="#FFFFFF" d="M130.9,168.3c0,1.6-0.2,3.1-0.6,4.4c-0.4,1.3-0.9,2.4-1.6,3.4c-0.7,1-1.5,1.8-2.4,2.5   c-0.9,0.7-1.8,1.3-2.8,1.7c-1,0.4-2,0.8-3,1c-1,0.2-1.9,0.3-2.8,0.3l14.9,12.9h-11l-14.9-12.9h-5.1v-7.1h16.2   c0.9-0.1,1.7-0.3,2.5-0.6c0.7-0.3,1.4-0.7,1.9-1.2c0.5-0.5,1-1.1,1.3-1.9c0.3-0.7,0.4-1.6,0.4-2.5v-4.5c0-0.4-0.1-0.7-0.2-0.9   c-0.1-0.2-0.2-0.4-0.4-0.5c-0.2-0.1-0.3-0.2-0.5-0.2c-0.2,0-0.3,0-0.5,0H98.7v32.3h-7.1v-35.8c0-0.5,0.1-1,0.3-1.4   c0.2-0.4,0.4-0.8,0.8-1.2c0.3-0.3,0.7-0.6,1.1-0.8c0.4-0.2,0.9-0.3,1.4-0.3h27.1c1.6,0,2.9,0.3,4,0.9s2,1.3,2.7,2.2   c0.7,0.9,1.2,1.8,1.5,2.8c0.3,1,0.5,2,0.5,2.8V168.3z"></path>		<path fill="#FFFFFF" d="M176,182.8c0,1.4-0.2,2.7-0.5,3.8s-0.8,2.1-1.4,3c-0.6,0.9-1.3,1.6-2.1,2.2c-0.8,0.6-1.6,1.1-2.4,1.5   c-0.8,0.4-1.7,0.7-2.6,0.9c-0.9,0.2-1.7,0.3-2.5,0.3h-27.6v-7.1h27.6c1.4,0,2.4-0.4,3.2-1.2c0.8-0.8,1.1-1.9,1.1-3.2   c0-0.7-0.1-1.3-0.3-1.8c-0.2-0.5-0.5-1-0.9-1.4c-0.4-0.4-0.8-0.7-1.4-0.9c-0.5-0.2-1.1-0.3-1.8-0.3h-16.4c-1.2,0-2.4-0.2-3.7-0.6   c-1.3-0.4-2.6-1.1-3.7-2c-1.1-0.9-2.1-2.1-2.9-3.6c-0.8-1.5-1.1-3.3-1.1-5.4s0.4-4,1.1-5.4c0.8-1.5,1.7-2.7,2.9-3.6   c1.1-0.9,2.4-1.6,3.7-2c1.3-0.4,2.6-0.6,3.7-0.6h24.3v7.1h-24.3c-1.4,0-2.4,0.4-3.2,1.2c-0.8,0.8-1.1,1.9-1.1,3.3   c0,1.4,0.4,2.5,1.1,3.3c0.8,0.8,1.8,1.2,3.2,1.2h16.4h0.1c0.8,0,1.6,0.1,2.4,0.3c0.9,0.2,1.7,0.5,2.6,0.9c0.9,0.4,1.7,0.9,2.4,1.5   c0.8,0.6,1.5,1.4,2,2.2c0.6,0.9,1.1,1.9,1.4,3C175.8,180.2,176,181.4,176,182.8z"></path>		<path fill="#FFFFFF" d="M220.5,190.8c0,0.5-0.1,1-0.3,1.4c-0.2,0.4-0.4,0.8-0.8,1.1c-0.3,0.3-0.7,0.6-1.2,0.8   c-0.4,0.2-0.9,0.3-1.4,0.3h-16.1c-1.5,0-3.1-0.2-4.6-0.5c-1.6-0.3-3.1-0.8-4.5-1.5c-1.5-0.7-2.8-1.6-4.1-2.6   c-1.3-1.1-2.4-2.3-3.4-3.8c-1-1.5-1.7-3.1-2.3-5c-0.5-1.9-0.8-4-0.8-6.3V155h7.1v19.7c0,2,0.3,3.7,0.8,5.1   c0.6,1.4,1.3,2.6,2.1,3.5c0.9,0.9,1.8,1.7,2.8,2.2c1,0.5,2,0.9,2.9,1.2c0.9,0.3,1.7,0.4,2.4,0.5c0.7,0.1,1.2,0.1,1.4,0.1h12.6V155   h7.1V190.8z"></path>		<path fill="#FFFFFF" d="M266.7,182.8c0,1.4-0.2,2.7-0.5,3.8s-0.8,2.1-1.4,3c-0.6,0.9-1.3,1.6-2.1,2.2c-0.8,0.6-1.6,1.1-2.4,1.5   c-0.8,0.4-1.7,0.7-2.6,0.9c-0.9,0.2-1.7,0.3-2.5,0.3h-27.6v-7.1h27.6c1.4,0,2.4-0.4,3.2-1.2c0.8-0.8,1.1-1.9,1.1-3.2   c0-0.7-0.1-1.3-0.3-1.8c-0.2-0.5-0.5-1-0.9-1.4c-0.4-0.4-0.8-0.7-1.4-0.9c-0.5-0.2-1.1-0.3-1.8-0.3h-16.4c-1.2,0-2.4-0.2-3.7-0.6   c-1.3-0.4-2.6-1.1-3.7-2c-1.1-0.9-2.1-2.1-2.9-3.6c-0.8-1.5-1.1-3.3-1.1-5.4s0.4-4,1.1-5.4c0.8-1.5,1.7-2.7,2.9-3.6   c1.1-0.9,2.4-1.6,3.7-2c1.3-0.4,2.6-0.6,3.7-0.6h24.3v7.1h-24.3c-1.4,0-2.4,0.4-3.2,1.2c-0.8,0.8-1.1,1.9-1.1,3.3   c0,1.4,0.4,2.5,1.1,3.3c0.8,0.8,1.8,1.2,3.2,1.2h16.4h0.1c0.8,0,1.6,0.1,2.4,0.3c0.9,0.2,1.7,0.5,2.6,0.9c0.9,0.4,1.7,0.9,2.4,1.5   c0.8,0.6,1.5,1.4,2,2.2c0.6,0.9,1.1,1.9,1.4,3C266.5,180.2,266.7,181.4,266.7,182.8z"></path>	</g></g></svg></div><h2 id="v40-hola-t">Bienvenido a Versus</h2>
             <p id="v40-hola-d">Acabas de adquirir tu escritorio elevable eléctrico VX con luces. Aquí te mostramos, paso a paso, cómo armarlo.</p>
@@ -789,22 +807,22 @@ body { font-synthesis: none; }
       </div>
       <button type="button" class="boton anim-texto-btn" id="anim-texto-btn" aria-expanded="true" aria-controls="anim-textos">Ocultar texto</button>
       <div class="anim-textos" id="anim-textos" aria-live="polite">
-<article class="anim-texto" data-paso="0" data-titulo="Identifica las piezas"><h3><span class="anim-paso-n">Paso 0</span>Identifica las piezas</h3><p class="anim-linea">Mira cada pieza con su letra y su cantidad, de la ① a la N.</p><p>Esta es la lista de partes del manual. Toca una para verla:</p><p class='nota anim-lista-sigue'>Son 26 piezas, de la ① a la N: desliza para verlas todas ↓</p><ul class='anim-lista anim-lista-partes'><li><button type="button" class="anim-lista-btn" data-letra="①" aria-label="Ver Pata con motor, 1 und, letra ①"><b class="cod">①</b> <span>Pata con motor</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="②" aria-label="Ver Pata, 1 und, letra ②"><b class="cod">②</b> <span>Pata</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="③" aria-label="Ver Pie, 2 und, letra ③"><b class="cod">③</b> <span>Pie</span> <b class="num">×2</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="④" aria-label="Ver Travesaño, 1 und, letra ④"><b class="cod">④</b> <span>Travesaño</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="⑤" aria-label="Ver Soporte, 1 und, letra ⑤"><b class="cod">⑤</b> <span>Soporte</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="⑥" aria-label="Ver Soporte, 1 und, letra ⑥"><b class="cod">⑥</b> <span>Soporte</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="⑦" aria-label="Ver Barra extensible, 1 und, letra ⑦"><b class="cod">⑦</b> <span>Barra extensible</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="⑧" aria-label="Ver Barra de transmisión, 1 und, letra ⑧"><b class="cod">⑧</b> <span>Barra de transmisión</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="⑨" aria-label="Ver Bandeja de cables, 1 und, letra ⑨"><b class="cod">⑨</b> <span>Bandeja de cables</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="⑩" aria-label="Ver Bandeja de cables, 1 und, letra ⑩"><b class="cod">⑩</b> <span>Bandeja de cables</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="⑪" aria-label="Ver Control, 1 und, letra ⑪"><b class="cod">⑪</b> <span>Control</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="⑫" aria-label="Ver Adaptador, 1 und, letra ⑫"><b class="cod">⑫</b> <span>Adaptador</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="A" aria-label="Ver Tornillo M6×40, 8 und, letra A"><b class="cod">A</b> <span>Tornillo M6×40</span> <b class="num">×8</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="B" aria-label="Ver Tornillo M6×16, 10 und, letra B"><b class="cod">B</b> <span>Tornillo M6×16</span> <b class="num">×10</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="C" aria-label="Ver Tornillo M6×12, 4 und, letra C"><b class="cod">C</b> <span>Tornillo M6×12</span> <b class="num">×4</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="D" aria-label="Ver Tornillo M6×20, 2 und, letra D"><b class="cod">D</b> <span>Tornillo M6×20</span> <b class="num">×2</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="E" aria-label="Ver Tornillo M6×50, 4 und, letra E"><b class="cod">E</b> <span>Tornillo M6×50</span> <b class="num">×4</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="F" aria-label="Ver Tornillo M4×12, 2 und, letra F"><b class="cod">F</b> <span>Tornillo M4×12</span> <b class="num">×2</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="G" aria-label="Ver Tornillo M6×10, 16 und, letra G"><b class="cod">G</b> <span>Tornillo M6×10</span> <b class="num">×16</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="H" aria-label="Ver Tuerca mariposa, 4 und, letra H"><b class="cod">H</b> <span>Tuerca mariposa</span> <b class="num">×4</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="I" aria-label="Ver Escuadra, 2 und, letra I"><b class="cod">I</b> <span>Escuadra</span> <b class="num">×2</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="J" aria-label="Ver Amarre de cable, 4 und, letra J"><b class="cod">J</b> <span>Amarre de cable</span> <b class="num">×4</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="K" aria-label="Ver Llave Allen S6, 1 und, letra K"><b class="cod">K</b> <span>Llave Allen S6</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="L" aria-label="Ver Llave Allen S4, 1 und, letra L"><b class="cod">L</b> <span>Llave Allen S4</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="M" aria-label="Ver Llave Allen S2.5, 1 und, letra M"><b class="cod">M</b> <span>Llave Allen S2.5</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="N" aria-label="Ver Almohadilla, 10 und, letra N"><b class="cod">N</b> <span>Almohadilla</span> <b class="num">×10</b></button></li></ul><p hidden></p></article>
-<article class="anim-texto" data-paso="1" data-titulo="Los pies en las patas"><h3><span class="anim-paso-n">Paso 1</span>Los pies en las patas</h3><p class="anim-linea">Patas ① y ② patas arriba; cada pie ③ con 4 tornillos <span class="cod">(A)</span> y la llave <span class="cod">(L)</span>.</p><p>Pon las patas ① y ② patas arriba. Sobre cada una pon un pie ③ y fíjalo con 4 tornillos <span class="cod">(A)</span> (M6×40), apretándolos con la llave <span class="cod">(L)</span> (S4).</p></article>
-<article class="anim-texto" data-paso="2" data-titulo="Estira el travesaño"><h3><span class="anim-paso-n">Paso 2</span>Estira el travesaño</h3><p class="anim-linea">Afloja con <span class="cod">(L)</span> el tornillo de ④ y estíralo hacia los dos lados.</p><p>Con la llave <span class="cod">(L)</span> (S4), afloja el tornillo de arriba del travesaño ④ y estíralo hacia los dos lados, como indican las flechas.</p></article>
-<article class="anim-texto" data-paso="3" data-titulo="El travesaño en las patas"><h3><span class="anim-paso-n">Paso 3</span>El travesaño en las patas</h3><p class="anim-linea">Las patas de pie; ④ encima con 4 tornillos <span class="cod">(E)</span> y 2 <span class="cod">(D)</span>, con la llave <span class="cod">(L)</span>.</p><p>Pon las patas de pie y el travesaño ④ sobre la cabeza de las dos. Fíjalo con 2 tornillos <span class="cod">(E)</span> (M6×50) por arriba y 1 <span class="cod">(D)</span> (M6×20) por el costado de cada pata, con la llave <span class="cod">(L)</span> (S4).</p></article>
-<article class="anim-texto" data-paso="4" data-titulo="La barra de transmisión"><h3><span class="anim-paso-n">Paso 4</span>La barra de transmisión</h3><p class="anim-linea">Baje ambos pilares hasta la posición más baja, inserte la barra de transmisión ⑧ en el pilar del lado con el motor. Si no encaja, puede usar la llave S6 para ajustar ligeramente el pilar, tal como se muestra en la figura.</p><p></p></article>
-<article class="anim-texto" data-paso="5" data-titulo="La barra extensible"><h3><span class="anim-paso-n">Paso 5</span>La barra extensible</h3><p class="anim-linea">⑦ entre las patas: antes del acople aflojar, después del acople ajustar.</p><p>Pon la barra ⑦ entre las dos patas. Antes del acople: aflojar. Después del acople: ajustar.</p></article>
-<article class="anim-texto" data-paso="6" data-titulo="Los soportes"><h3><span class="anim-paso-n">Paso 6</span>Los soportes</h3><p class="anim-linea">⑥ y ⑤ sobre las patas con 4 tornillos <span class="cod">(C)</span>; las 10 almohadillas <span class="cod">(N)</span> en sus agujeros.</p><p>Pon el soporte ⑥ sobre la pata ② y el ⑤ sobre la pata ①, fíjalos con 4 tornillos <span class="cod">(C)</span> (M6×12) y la llave <span class="cod">(L)</span> (S4), y pon las 10 almohadillas <span class="cod">(N)</span> en los agujeros de arriba de los soportes y del travesaño ④.</p></article>
-<article class="anim-texto" data-paso="7" data-titulo="Las bandejas de cables"><h3><span class="anim-paso-n">Paso 7</span>Las bandejas de cables</h3><p class="anim-linea">⑨ y ⑩ entre los soportes con 8 tornillos <span class="cod">(G)</span> y 4 tuercas <span class="cod">(H)</span>.</p><p>Pon las bandejas ⑨ y ⑩ entre los soportes. Fija cada punta con tornillos <span class="cod">(G)</span> (M6×10) y une las dos bandejas con 4 tornillos <span class="cod">(G)</span> y 4 tuercas mariposa <span class="cod">(H)</span>, con la llave <span class="cod">(L)</span> (S4).</p></article>
-<article class="anim-texto" data-paso="8" data-titulo="El tablero"><h3><span class="anim-paso-n">Paso 8</span>El tablero</h3><p class="anim-linea">El marco patas arriba sobre el tablero: 10 <span class="cod">(B)</span>, el control ⑪ con 2 <span class="cod">(F)</span> y 2 escuadras <span class="cod">(I)</span> con 8 <span class="cod">(G)</span>.</p><p>Pon el tablero boca abajo y el marco patas arriba encima. Fíjalo con 10 tornillos <span class="cod">(B)</span> (M6×16) y la llave <span class="cod">(L)</span> (S4). Fija el control ⑪ con 2 tornillos <span class="cod">(F)</span> (M4×12) y la llave <span class="cod">(M)</span> (S2.5), y pon una escuadra <span class="cod">(I)</span> en cada punta de la bandeja con 8 tornillos <span class="cod">(G)</span> (M6×10).</p></article>
-<article class="anim-texto" data-paso="9" data-titulo="La conexión"><h3><span class="anim-paso-n">Paso 9</span>La conexión</h3><p class="anim-linea">3 amarres <span class="cod">(J)</span>, el cable del motor y el adaptador ⑫ al control ⑪.</p><p>Pega 3 amarres <span class="cod">(J)</span> bajo el tablero, pasa por ellos el cable del motor y conéctalo al control ⑪. Conecta el adaptador ⑫ en el control.</p></article>
+<article class="anim-texto" data-paso="0" data-titulo="Identifica las piezas" data-tit-html="Identifica las piezas"><h3><span class="anim-paso-n">Paso 0</span>Identifica las piezas</h3><p class="anim-linea">Mira cada pieza con su letra y su cantidad, de la <span class="pz">1</span> a la N.</p><p>Esta es la lista de partes del manual. Toca una para verla:</p><p class='nota anim-lista-sigue'>Son 26 piezas, de la <span class="pz">1</span> a la N: desliza para verlas todas ↓</p><ul class='anim-lista anim-lista-partes'><li><button type="button" class="anim-lista-btn" data-letra="1" aria-label="Ver Pata con motor, 1 und, número 1"><b class="cod"><span class="pz">1</span></b> <span>Pata con motor</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="2" aria-label="Ver Pata, 1 und, número 2"><b class="cod"><span class="pz">2</span></b> <span>Pata</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="3" aria-label="Ver Pie, 2 und, número 3"><b class="cod"><span class="pz">3</span></b> <span>Pie</span> <b class="num">×2</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="4" aria-label="Ver Travesaño, 1 und, número 4"><b class="cod"><span class="pz">4</span></b> <span>Travesaño</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="5" aria-label="Ver Soporte, 1 und, número 5"><b class="cod"><span class="pz">5</span></b> <span>Soporte</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="6" aria-label="Ver Soporte, 1 und, número 6"><b class="cod"><span class="pz">6</span></b> <span>Soporte</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="7" aria-label="Ver Barra extensible, 1 und, número 7"><b class="cod"><span class="pz">7</span></b> <span>Barra extensible</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="8" aria-label="Ver Barra de transmisión, 1 und, número 8"><b class="cod"><span class="pz">8</span></b> <span>Barra de transmisión</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="9" aria-label="Ver Bandeja de cables, 1 und, número 9"><b class="cod"><span class="pz">9</span></b> <span>Bandeja de cables</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="10" aria-label="Ver Bandeja de cables, 1 und, número 10"><b class="cod"><span class="pz pz2">10</span></b> <span>Bandeja de cables</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="11" aria-label="Ver Control, 1 und, número 11"><b class="cod"><span class="pz pz2">11</span></b> <span>Control</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="12" aria-label="Ver Adaptador, 1 und, número 12"><b class="cod"><span class="pz pz2">12</span></b> <span>Adaptador</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="A" aria-label="Ver Tornillo M6×40, 8 und, letra A"><b class="cod">A</b> <span>Tornillo M6×40</span> <b class="num">×8</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="B" aria-label="Ver Tornillo M6×16, 10 und, letra B"><b class="cod">B</b> <span>Tornillo M6×16</span> <b class="num">×10</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="C" aria-label="Ver Tornillo M6×12, 4 und, letra C"><b class="cod">C</b> <span>Tornillo M6×12</span> <b class="num">×4</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="D" aria-label="Ver Tornillo M6×20, 2 und, letra D"><b class="cod">D</b> <span>Tornillo M6×20</span> <b class="num">×2</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="E" aria-label="Ver Tornillo M6×50, 4 und, letra E"><b class="cod">E</b> <span>Tornillo M6×50</span> <b class="num">×4</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="F" aria-label="Ver Tornillo M4×12, 2 und, letra F"><b class="cod">F</b> <span>Tornillo M4×12</span> <b class="num">×2</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="G" aria-label="Ver Tornillo M6×10, 16 und, letra G"><b class="cod">G</b> <span>Tornillo M6×10</span> <b class="num">×16</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="H" aria-label="Ver Tuerca mariposa, 4 und, letra H"><b class="cod">H</b> <span>Tuerca mariposa</span> <b class="num">×4</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="I" aria-label="Ver Escuadra, 2 und, letra I"><b class="cod">I</b> <span>Escuadra</span> <b class="num">×2</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="J" aria-label="Ver Amarre de cable, 4 und, letra J"><b class="cod">J</b> <span>Amarre de cable</span> <b class="num">×4</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="K" aria-label="Ver Llave Allen S6, 1 und, letra K"><b class="cod">K</b> <span>Llave Allen S6</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="L" aria-label="Ver Llave Allen S4, 1 und, letra L"><b class="cod">L</b> <span>Llave Allen S4</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="M" aria-label="Ver Llave Allen S2.5, 1 und, letra M"><b class="cod">M</b> <span>Llave Allen S2.5</span> <b class="num">×1</b></button></li><li><button type="button" class="anim-lista-btn" data-letra="N" aria-label="Ver Almohadilla, 10 und, letra N"><b class="cod">N</b> <span>Almohadilla</span> <b class="num">×10</b></button></li></ul><p hidden></p></article>
+<article class="anim-texto" data-paso="1" data-titulo="Los pies en las patas" data-tit-html="Los pies en las patas"><h3><span class="anim-paso-n">Paso 1</span>Los pies en las patas</h3><p class="anim-linea">Patas <span class="pz">1</span> y <span class="pz">2</span> patas arriba; cada pie <span class="pz">3</span> con 4 tornillos <span class="cod">(A)</span> y la llave <span class="cod">(L)</span>.</p><p>Pon las patas <span class="pz">1</span> y <span class="pz">2</span> patas arriba. Sobre cada una pon un pie <span class="pz">3</span> y fíjalo con 4 tornillos <span class="cod">(A)</span> (M6×40), apretándolos con la llave <span class="cod">(L)</span> (S4).</p></article>
+<article class="anim-texto" data-paso="2" data-titulo="Estira el travesaño" data-tit-html="Estira el travesaño"><h3><span class="anim-paso-n">Paso 2</span>Estira el travesaño</h3><p class="anim-linea">Afloja con <span class="cod">(L)</span> el tornillo de <span class="pz">4</span> y estíralo hacia los dos lados.</p><p>Con la llave <span class="cod">(L)</span> (S4), afloja el tornillo de arriba del travesaño <span class="pz">4</span> y estíralo hacia los dos lados, como indican las flechas.</p></article>
+<article class="anim-texto" data-paso="3" data-titulo="El travesaño en las patas" data-tit-html="El travesaño en las patas"><h3><span class="anim-paso-n">Paso 3</span>El travesaño en las patas</h3><p class="anim-linea">Las patas de pie; <span class="pz">4</span> encima con 4 tornillos <span class="cod">(E)</span> y 2 <span class="cod">(D)</span>, con la llave <span class="cod">(L)</span>.</p><p>Pon las patas de pie y el travesaño <span class="pz">4</span> sobre la cabeza de las dos. Fíjalo con 2 tornillos <span class="cod">(E)</span> (M6×50) por arriba y 1 <span class="cod">(D)</span> (M6×20) por el costado de cada pata, con la llave <span class="cod">(L)</span> (S4).</p></article>
+<article class="anim-texto" data-paso="4" data-titulo="La barra de transmisión" data-tit-html="La barra de transmisión"><h3><span class="anim-paso-n">Paso 4</span>La barra de transmisión</h3><p class="anim-linea">Baje ambos pilares hasta la posición más baja, inserte la barra de transmisión <span class="pz">8</span> en el pilar del lado con el motor. Si no encaja, puede usar la llave S6 para ajustar ligeramente el pilar, tal como se muestra en la figura.</p><p></p></article>
+<article class="anim-texto" data-paso="5" data-titulo="La barra extensible" data-tit-html="La barra extensible"><h3><span class="anim-paso-n">Paso 5</span>La barra extensible</h3><p class="anim-linea"><span class="pz">7</span> entre las patas: antes del acople aflojar, después del acople ajustar.</p><p>Pon la barra <span class="pz">7</span> entre las dos patas. Antes del acople: aflojar. Después del acople: ajustar.</p></article>
+<article class="anim-texto" data-paso="6" data-titulo="Los soportes" data-tit-html="Los soportes"><h3><span class="anim-paso-n">Paso 6</span>Los soportes</h3><p class="anim-linea"><span class="pz">6</span> y <span class="pz">5</span> sobre las patas con 4 tornillos <span class="cod">(C)</span>; las 10 almohadillas <span class="cod">(N)</span> en sus agujeros.</p><p>Pon el soporte <span class="pz">6</span> sobre la pata <span class="pz">2</span> y el <span class="pz">5</span> sobre la pata <span class="pz">1</span>, fíjalos con 4 tornillos <span class="cod">(C)</span> (M6×12) y la llave <span class="cod">(L)</span> (S4), y pon las 10 almohadillas <span class="cod">(N)</span> en los agujeros de arriba de los soportes y del travesaño <span class="pz">4</span>.</p></article>
+<article class="anim-texto" data-paso="7" data-titulo="Las bandejas de cables" data-tit-html="Las bandejas de cables"><h3><span class="anim-paso-n">Paso 7</span>Las bandejas de cables</h3><p class="anim-linea"><span class="pz">9</span> y <span class="pz pz2">10</span> entre los soportes con 8 tornillos <span class="cod">(G)</span> y 4 tuercas <span class="cod">(H)</span>.</p><p>Pon las bandejas <span class="pz">9</span> y <span class="pz pz2">10</span> entre los soportes. Fija cada punta con tornillos <span class="cod">(G)</span> (M6×10) y une las dos bandejas con 4 tornillos <span class="cod">(G)</span> y 4 tuercas mariposa <span class="cod">(H)</span>, con la llave <span class="cod">(L)</span> (S4).</p></article>
+<article class="anim-texto" data-paso="8" data-titulo="El tablero" data-tit-html="El tablero"><h3><span class="anim-paso-n">Paso 8</span>El tablero</h3><p class="anim-linea">El marco patas arriba sobre el tablero: 10 <span class="cod">(B)</span>, el control <span class="pz pz2">11</span> con 2 <span class="cod">(F)</span> y 2 escuadras <span class="cod">(I)</span> con 8 <span class="cod">(G)</span>.</p><p>Pon el tablero boca abajo y el marco patas arriba encima. Fíjalo con 10 tornillos <span class="cod">(B)</span> (M6×16) y la llave <span class="cod">(L)</span> (S4). Fija el control <span class="pz pz2">11</span> con 2 tornillos <span class="cod">(F)</span> (M4×12) y la llave <span class="cod">(M)</span> (S2.5), y pon una escuadra <span class="cod">(I)</span> en cada punta de la bandeja con 8 tornillos <span class="cod">(G)</span> (M6×10).</p></article>
+<article class="anim-texto" data-paso="9" data-titulo="La conexión" data-tit-html="La conexión"><h3><span class="anim-paso-n">Paso 9</span>La conexión</h3><p class="anim-linea">3 amarres <span class="cod">(J)</span>, el cable del motor y el adaptador <span class="pz pz2">12</span> al control <span class="pz pz2">11</span>.</p><p>Pega 3 amarres <span class="cod">(J)</span> bajo el tablero, pasa por ellos el cable del motor y conéctalo al control <span class="pz pz2">11</span>. Entre dos personas, voltea el escritorio y ponlo de pie. Conecta el adaptador <span class="pz pz2">12</span> en el control.</p></article>
       </div>
     </div>
     <nav class="anim-barra" aria-label="Pasos del armado">
       <button type="button" class="anim-b-flecha" id="anim-b-ant" aria-label="Paso anterior"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button type="button" class="anim-b-info" id="anim-b-info" aria-expanded="false" aria-controls="anim-panel">
-        <span class="anim-b-txt" id="anim-b-txt">Paso 0</span><span class="anim-b-n" id="anim-b-n"></span><span class="anim-b-i" aria-hidden="true">ⓘ</span>
+        <span class="anim-b-txt" id="anim-b-txt">Paso 0</span><span class="anim-b-n" id="anim-b-n"></span><span class="anim-b-i" aria-hidden="true"><span class="pz">i</span></span>
       </button>
       <button type="button" class="anim-b-flecha fuerte" id="anim-b-sig" aria-label="Paso siguiente"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </nav>
@@ -868,7 +886,7 @@ window.zoomSolidWorks = function (o) {
    eje (x) mientras entran. Con prefers-reduced-motion cada paso salta a su estado final. */
 (function () {
   "use strict";
-  const ETQ = {"①": {"n": "Pata con motor", "s": "①", "f": "×1"}, "②": {"n": "Pata", "s": "②", "f": "×1"}, "③": {"n": "Pie", "s": "③", "f": "×2"}, "④": {"n": "Travesaño", "s": "④", "f": "×1"}, "⑤": {"n": "Soporte", "s": "⑤", "f": "×1"}, "⑥": {"n": "Soporte", "s": "⑥", "f": "×1"}, "⑦": {"n": "Barra extensible", "s": "⑦", "f": "×1"}, "⑧": {"n": "Barra de transmisión", "s": "⑧", "f": "×1"}, "⑨": {"n": "Bandeja de cables", "s": "⑨", "f": "×1"}, "⑩": {"n": "Bandeja de cables", "s": "⑩", "f": "×1"}, "⑪": {"n": "Control", "s": "⑪", "f": "×1"}, "⑫": {"n": "Adaptador", "s": "⑫", "f": "×1"}, "A": {"n": "Tornillo M6×40", "s": "A", "f": "×8"}, "B": {"n": "Tornillo M6×16", "s": "B", "f": "×10"}, "C": {"n": "Tornillo M6×12", "s": "C", "f": "×4"}, "D": {"n": "Tornillo M6×20", "s": "D", "f": "×2"}, "E": {"n": "Tornillo M6×50", "s": "E", "f": "×4"}, "F": {"n": "Tornillo M4×12", "s": "F", "f": "×2"}, "G": {"n": "Tornillo M6×10", "s": "G", "f": "×16"}, "H": {"n": "Tuerca mariposa", "s": "H", "f": "×4"}, "I": {"n": "Escuadra", "s": "I", "f": "×2"}, "J": {"n": "Amarre de cable", "s": "J", "f": "×4"}, "K": {"n": "Llave Allen S6", "s": "K", "f": "×1"}, "L": {"n": "Llave Allen S4", "s": "L", "f": "×1"}, "M": {"n": "Llave Allen S2.5", "s": "M", "f": "×1"}, "N": {"n": "Almohadilla", "s": "N", "f": "×10"}};
+  const ETQ = {"1": {"n": "Pata con motor", "s": "1", "f": "×1"}, "2": {"n": "Pata", "s": "2", "f": "×1"}, "3": {"n": "Pie", "s": "3", "f": "×2"}, "4": {"n": "Travesaño", "s": "4", "f": "×1"}, "5": {"n": "Soporte", "s": "5", "f": "×1"}, "6": {"n": "Soporte", "s": "6", "f": "×1"}, "7": {"n": "Barra extensible", "s": "7", "f": "×1"}, "8": {"n": "Barra de transmisión", "s": "8", "f": "×1"}, "9": {"n": "Bandeja de cables", "s": "9", "f": "×1"}, "10": {"n": "Bandeja de cables", "s": "10", "f": "×1"}, "11": {"n": "Control", "s": "11", "f": "×1"}, "12": {"n": "Adaptador", "s": "12", "f": "×1"}, "A": {"n": "Tornillo M6×40", "s": "A", "f": "×8"}, "B": {"n": "Tornillo M6×16", "s": "B", "f": "×10"}, "C": {"n": "Tornillo M6×12", "s": "C", "f": "×4"}, "D": {"n": "Tornillo M6×20", "s": "D", "f": "×2"}, "E": {"n": "Tornillo M6×50", "s": "E", "f": "×4"}, "F": {"n": "Tornillo M4×12", "s": "F", "f": "×2"}, "G": {"n": "Tornillo M6×10", "s": "G", "f": "×16"}, "H": {"n": "Tuerca mariposa", "s": "H", "f": "×4"}, "I": {"n": "Escuadra", "s": "I", "f": "×2"}, "J": {"n": "Amarre de cable", "s": "J", "f": "×4"}, "K": {"n": "Llave Allen S6", "s": "K", "f": "×1"}, "L": {"n": "Llave Allen S4", "s": "L", "f": "×1"}, "M": {"n": "Llave Allen S2.5", "s": "M", "f": "×1"}, "N": {"n": "Almohadilla", "s": "N", "f": "×10"}};
   const EJ = {};   // la silla no tiene hojas giradas: cajas alineadas a los ejes
   const sec = document.getElementById("animacion");
   if (!sec) return;
@@ -889,7 +907,7 @@ window.zoomSolidWorks = function (o) {
     bAnt.disabled = paso === 0; bSig.disabled = paso === N_PASOS - 1;
     // la barra resumida del sitio de armado: «Paso 1 · Une los dos marcos» y 1/4
     if (bTxt) {
-      bTxt.textContent = "Paso " + paso + " · " + (textos[paso] ? textos[paso].dataset.titulo : "");
+      bTxt.innerHTML = "Paso " + paso + " · " + (textos[paso] ? textos[paso].dataset.titHtml || textos[paso].dataset.titulo : "");
       bNum.textContent = paso + "/" + (N_PASOS - 1);
       bBAnt.disabled = paso === 0; bBSig.disabled = paso === N_PASOS - 1;
     }
@@ -980,7 +998,7 @@ window.zoomSolidWorks = function (o) {
      letra del manual («Assembly manual electric new desk.pdf»). Copia adaptada de
      diseno/versus-escritorio-vidrio/scripts/pasos.js (con las observaciones de Jon del 22-nov), que a su vez viene
      de la V40: este bloque y el de los pasos son lo único propio del escritorio; artefacto.py los pone en el motor. */
-  const NUM = { p1: "①", p2: "②", p3: "③", p4: "④", p5: "⑤", p6: "⑥", p7: "⑦", p8: "⑧", p9: "⑨", p10: "⑩", p11: "⑪", p12: "⑫" };
+  const NUM = { p1: "1", p2: "2", p3: "3", p4: "4", p5: "5", p6: "6", p7: "7", p8: "8", p9: "9", p10: "10", p11: "11", p12: "12" };
   function tipoDe(n) {
     if (n === "t") return "T";                                   // el tablero: no está en la lista de partes (otra caja)
     const m = /^(p\d+)[a-z]?$/.exec(n);
@@ -988,13 +1006,13 @@ window.zoomSolidWorks = function (o) {
     const l = /^([A-N])\d*$/.exec(n);
     return l ? l[1] : null;
   }
-  // paso del manual en que cada pieza queda puesta (99: las llaves y la Ⓙ de repuesto se quedan en el piso)
-  const PASO_DE = { "①": 1, "②": 1, "③": 1, A: 1, "④": 3, D: 3, E: 3, "⑧": 4, "⑦": 5, "⑤": 6, "⑥": 6, C: 6, N: 6,
-    "⑨": 7, "⑩": 7, G: 7, H: 7, B: 8, "⑪": 8, F: 8, I: 8, T: 8, J: 9, "⑫": 9, K: 99, L: 99, M: 99 };
+  // paso del manual en que cada pieza queda puesta (99: las llaves y la J de repuesto se quedan en el piso)
+  const PASO_DE = { "1": 1, "2": 1, "3": 1, A: 1, "4": 3, D: 3, E: 3, "8": 4, "7": 5, "5": 6, "6": 6, C: 6, N: 6,
+    "9": 7, "10": 7, G: 7, H: 7, B: 8, "11": 8, F: 8, I: 8, T: 8, J: 9, "12": 9, K: 99, L: 99, M: 99 };
   // la cantidad que se usa en cada paso (Jon, 19-nov: la etiqueta dice la cantidad de ESE paso). El paso 0 dice el total
-  const CANT = { 1: { "①": 1, "②": 1, "③": 2, A: 8, L: 1 }, 2: { "④": 1, L: 1 }, 3: { "④": 1, D: 2, E: 4, L: 1 },
-    4: { "⑧": 1, K: 1 }, 5: { "⑦": 1 }, 6: { "⑥": 1, "⑤": 1, C: 4, N: 10, L: 1 }, 7: { "⑨": 1, "⑩": 1, G: 8, H: 4, L: 1 },
-    8: { B: 10, "⑪": 1, F: 2, I: 2, G: 8, L: 1, M: 1 }, 9: { J: 3, "⑫": 1 } };
+  const CANT = { 1: { "1": 1, "2": 1, "3": 2, A: 8, L: 1 }, 2: { "4": 1, L: 1 }, 3: { "4": 1, D: 2, E: 4, L: 1 },
+    4: { "8": 1, K: 1 }, 5: { "7": 1 }, 6: { "6": 1, "5": 1, C: 4, N: 10, L: 1 }, 7: { "9": 1, "10": 1, G: 8, H: 4, L: 1 },
+    8: { B: 10, "11": 1, F: 2, I: 2, G: 8, L: 1, M: 1 }, 9: { J: 3, "12": 1 } };
   let TOTAL = null;
   const Q_V = new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), Math.PI);          // patas arriba
   const Q_ACOST = new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), Math.PI / 2);  // las patas acostadas
@@ -1004,7 +1022,7 @@ window.zoomSolidWorks = function (o) {
   const esLlave = function (u) { return u.tipo === "K" || u.tipo === "L" || u.tipo === "M"; };
   // el marco se arma de pie detrás del tablero (que espera boca abajo en el centro, como en el paso 8 del manual)
   const OFF_M = V(0, 0, -1.05);
-  // dónde queda cada pieza en el piso (x, z en metros). El tablero, boca abajo en el centro; el travesaño ④ entre el
+  // dónde queda cada pieza en el piso (x, z en metros). El tablero, boca abajo en el centro; el travesaño 4 entre el
   // tablero y el marco; lo demás adelante y a los lados
   const SITIO = { p1: [0.45, 0.63], p2: [-0.45, 0.63], p3b: [-1.06, 0.0], p3a: [-0.93, 0.0], p5: [0.98, 0.0], p6: [1.11, 0.0],
     p7: [-0.1, 0.47], p8: [0.62, 0.47], p9: [-0.5, 0.83], p10: [0.45, 0.83], p11: [1.08, 0.62], p12: [1.12, 0.98],
@@ -1029,7 +1047,7 @@ window.zoomSolidWorks = function (o) {
   }
   function cajaDe(objs) { const b = new THREE.Box3(); objs.forEach(function (o) { o.geometry.computeBoundingBox(); b.union(o.geometry.boundingBox); }); return b; }
   let unidades = [], porTipo = {}, modelo = null;
-  const FONDO = 0x050608, NEON_CELESTE = 0x5cc8ff, NEON_VERDE = 0x3dff8a;
+  const FONDO = 0x151922, NEON_CELESTE = 0x5cc8ff, NEON_VERDE = 0x3dff8a;
   const CELEBRA_S = 4.0;   // la cuadrícula verde titila 4 s antes de la tarjeta final (Jon, 19-nov)
   let inicio = false, esperando = false, celebra = null, fin2 = null, hola = null, adios = null, focoAntes = null;
   function mostrarTarjeta(el) {
@@ -1058,7 +1076,7 @@ window.zoomSolidWorks = function (o) {
     requestAnimationFrame(cadaCuadro);
     if (escena.fog) { const d = camara.position.distanceTo(controles.target); escena.fog.near = d + 0.8; escena.fog.far = d + 6.5; }
     if (!PASOS.length) return;
-    // nada arranca solo (Jon, 12-nov): bienvenida, ayuda de gestos y el primer toque lleva a la parada del ①
+    // nada arranca solo (Jon, 12-nov): bienvenida, ayuda de gestos y el primer toque lleva a la parada del 1
     if (!inicio) {
       inicio = true; esperando = true;
       t = Math.min(PASOS[0].dur, TOUR.length ? TOUR[0].t0 - 0.05 : 2.4); enMarcha = false; manual = false; vuelo = null;
@@ -1087,18 +1105,18 @@ window.zoomSolidWorks = function (o) {
     renderer.setClearColor(FONDO, 1); escena.background = new THREE.Color(FONDO);
     escena.fog = new THREE.Fog(FONDO, 2.2, 6.5);
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMappingExposure = 1.25;
+    renderer.toneMappingExposure = 1.42;
     sol.castShadow = true; sol.intensity = 1.7; sol.position.set(1.4, 3.6, 2.2);
     sol.shadow.mapSize.set(2048, 2048); sol.shadow.radius = 5; sol.shadow.bias = -0.0015; sol.shadow.normalBias = 0.02;
     const cs = sol.shadow.camera; cs.left = -2.6; cs.right = 2.6; cs.top = 2.6; cs.bottom = -2.6; cs.near = 0.5; cs.far = 9; cs.updateProjectionMatrix();
-    escena.children.forEach(function (o) { if (o.isHemisphereLight) o.intensity = 0.3; });
+    escena.children.forEach(function (o) { if (o.isHemisphereLight) o.intensity = 0.48; });
     piso.geometry = new THREE.PlaneGeometry(16, 16);
     piso.material = new THREE.MeshBasicMaterial({ color: 0x07080a });
     const sombras = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.ShadowMaterial({ opacity: 0.6, depthWrite: false }));
     sombras.rotation.x = -Math.PI / 2; sombras.position.y = -0.0002; sombras.receiveShadow = true; escena.add(sombras);
     rejilla.visible = false;
     const cg = document.createElement("canvas"); cg.width = cg.height = 128;
-    const gx = cg.getContext("2d"); gx.fillStyle = "#000"; gx.fillRect(0, 0, 128, 128);
+    const gx = cg.getContext("2d"); gx.fillStyle = "#28343d"; gx.fillRect(0, 0, 128, 128);
     const linea = function (ancho, alfa) { gx.fillStyle = "rgba(255,255,255," + alfa + ")"; gx.fillRect(0, 0, 128, ancho); gx.fillRect(0, 0, ancho, 128); gx.fillRect(0, 128 - ancho / 2, 128, ancho / 2); gx.fillRect(128 - ancho / 2, 0, ancho / 2, 128); };
     linea(8, 0.035); linea(4, 0.08); linea(2, 0.4); linea(1, 0.75);
     const tex = new THREE.CanvasTexture(cg); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(64, 64);
@@ -1124,17 +1142,17 @@ window.zoomSolidWorks = function (o) {
   const R_V = function (p) { return p.clone().applyQuaternion(Q_V); };
   function volteado(u) { return { q: Q_V, c: R_V(u.piv).add(VOL) }; }
   function enMarco(u) { return { q: QI, c: u.piv.clone().add(OFF_M) }; }
-  // paso 1: cada pata, patas arriba, de pie donde va a quedar el marco (su pie y sus Ⓐ van con ella)
+  // paso 1: cada pata, patas arriba, de pie donde va a quedar el marco (su pie y sus A van con ella)
   function grupoDe(u) {
     if (["p1", "p3a"].indexOf(u.nombre) >= 0 || (u.tipo === "A" && u.piv.x > 0)) return "der";
     if (["p2", "p3b"].indexOf(u.nombre) >= 0 || (u.tipo === "A" && u.piv.x < 0)) return "izq";
     return null;
   }
   function enPata(u) { const p = volteado(u); return { q: p.q, c: p.c.clone().add(PATA1[u.grupo]) }; }
-  // ④ en el piso, boca abajo (los tornillos del paso 2 arriba, como el dibujo), entre el tablero y el marco: estirado
+  // 4 en el piso, boca abajo (los tornillos del paso 2 arriba, como el dibujo), entre el tablero y el marco: estirado
   // (después del paso 2) o recogido (como sale de la caja)
   const RECOGE4 = { p4a: 0.14, p4b: -0.14, p4c: 0.075 };
-  const es4 = function (u) { return u.tipo === "④"; };
+  const es4 = function (u) { return u.tipo === "4"; };
   function piso4(u, estirado) { const c = R_V(u.piv).add(EXT4); if (!estirado) c.x += RECOGE4[u.nombre]; return { q: Q_V, c: c }; }
   function armarUnidades(raiz) {
     realismo(raiz); navegacion();
@@ -1143,21 +1161,22 @@ window.zoomSolidWorks = function (o) {
     raiz.children.slice().forEach(function (o) {
       if (!o.isMesh) return;
       if (o.name === "k1" || o.name === "k1c") { CABLE_M[o.name] = o; return; }
-      // las Ⓙ cerradas alrededor del cable del motor: no son unidades; salen en el paso 9 cuando el cable pasa por ellas
+      if (o.name === "k12" || o.name === "k12c") { CABLE_12[o.name] = o; return; }
+      // las J cerradas alrededor del cable del motor: no son unidades; salen en el paso 9 cuando el cable pasa por ellas
       if (/^Jc\d$/.test(o.name)) { CERRADOS[o.name] = o; o.visible = false; o.raycast = function () {}; return; }
       const base = o.name, t = tipoDe(base);
       if (!t) return;
       const ex = o.userData || {};
       const u = porNombre[base] = { nombre: base, tipo: t, objs: [o], ex: ex };
       u.piv = cajaDe(u.objs).getCenter(V(0, 0, 0)); u.ancla = u.piv.clone(); u.paso = PASO_DE[t];
-      if (u.nombre === "J4") u.paso = 99;                              // la Ⓙ de repuesto (el paso 9 usa 3 de 4)
-      // la etiqueta de cada Ⓝ apunta a la cara de arriba de su cabeza: el centro de la caja queda dentro de la ranura y el
+      if (u.nombre === "J4") u.paso = 99;                              // la J de repuesto (el paso 9 usa 3 de 4)
+      // la etiqueta de cada N apunta a la cara de arriba de su cabeza: el centro de la caja queda dentro de la ranura y el
       // rayo de la cámara topaba el soporte (la etiqueta no salía)
       if (t === "N") { const b = cajaDe(u.objs); u.ancla = V((b.min.x + b.max.x) / 2 + 0.0045, b.max.y, (b.min.z + b.max.z) / 2); }   // en el aro de la cabeza, no en su agujero
       if (u.tipo === "G") u.paso = Number(u.nombre.slice(1)) <= 8 ? 7 : 8;
       u.eje = ex.eje === "x" ? V(1, 0, 0) : ex.eje === "z" ? V(0, 0, 1) : ex.eje === "y" ? V(0, 1, 0) : null;
       if (ex.punta) { u.piv = V(ex.punta[0], ex.punta[1], ex.punta[2]); u.ancla = cajaDe(u.objs).getCenter(V(0, 0, 0)); }
-      if (ex.ancla) u.ancla = V(ex.ancla[0], ex.ancla[1], ex.ancla[2]);   // ⑫: la etiqueta en su conector
+      if (ex.ancla) u.ancla = V(ex.ancla[0], ex.ancla[1], ex.ancla[2]);   // 12: la etiqueta en su conector
       if (ex.cabeza) {
         u.cabeza = V(ex.cabeza[0], ex.cabeza[1], ex.cabeza[2]); u.dirCana = V(ex.dir_cana[0], ex.dir_cana[1], ex.dir_cana[2]);
         u.conLlave = !!ex.llave; u.eje = u.dirCana.clone();          // gira sobre su caña, venga como venga
@@ -1167,14 +1186,14 @@ window.zoomSolidWorks = function (o) {
       // en el piso: los tornillos acostados (la caña hacia +x), la mariposa sobre su cara, el amarre sobre su base
       if (u.dirCana && u.tipo !== "H") u.qPiso = new THREE.Quaternion().setFromUnitVectors(u.dirCana.clone().normalize(), V(1, 0, 0));
       else if (u.tipo === "H") u.qPiso = new THREE.Quaternion().setFromUnitVectors(u.dirCana.clone().normalize(), V(0, -1, 0));
-      else u.qPiso = t === "①" ? Q_ACOST_MOTOR : t === "②" ? Q_ACOST : (t === "J" || t === "T" || t === "⑫" || es4(u)) ? Q_V : QI;
+      else u.qPiso = t === "1" ? Q_ACOST_MOTOR : t === "2" ? Q_ACOST : (t === "J" || t === "T" || es4(u)) ? Q_V : QI;
       unidades.push(u);
     });
     // patas arriba: lo más alto del tablero (su cara de arriba) a medio milímetro del piso
     const T = porNombre.t; let yMax = -1e9; const p = V(0, 0, 0);
     T.objs.forEach(function (o) { const pos = o.geometry.attributes.position; for (let i = 0; i < pos.count; i++) yMax = Math.max(yMax, pos.getY(i)); });
     VOL = V(0, yMax + 0.0005, 0);
-    // ④ en el piso: lo más bajo a medio milímetro, con su centro en z −0,55 (entre el tablero y el marco)
+    // 4 en el piso: lo más bajo a medio milímetro, con su centro en z −0,55 (entre el tablero y el marco)
     const cuatro = unidades.filter(es4); let y4 = 1e9; const b4 = new THREE.Box3();
     cuatro.forEach(function (u) { u.objs.forEach(function (o) { const pos = o.geometry.attributes.position; for (let i = 0; i < pos.count; i++) { p.fromBufferAttribute(pos, i).applyQuaternion(Q_V); b4.expandByPoint(p); } }); });
     EXT4 = V(0, 0.0005 - b4.min.y, -0.55 - (b4.min.z + b4.max.z) / 2);
@@ -1194,7 +1213,7 @@ window.zoomSolidWorks = function (o) {
     unidades.sort(function (a, b) { return a.nombre < b.nombre ? -1 : 1; });
     porTipo = {};
     unidades.forEach(function (u) { (porTipo[u.tipo] = porTipo[u.tipo] || []).push(u); });
-    // ⑦ espera en el piso con la varilla metida en el tubo (encogida), como sale de la caja
+    // 7 espera en el piso con la varilla metida en el tubo (encogida), como sale de la caja
     const T7 = uni("p7"), R7 = uni("p7b"), K7 = uni("p7c");
     R7.cPiso = T7.cPiso.clone().add(R7.piv.clone().sub(T7.piv)).add(V(ENC7 + DT7, 0, 0));
     K7.cPiso = T7.cPiso.clone().add(K7.piv.clone().sub(T7.piv));
@@ -1209,7 +1228,7 @@ window.zoomSolidWorks = function (o) {
       PATA1[g] = V(0, 0.0005 - ymin, OFF_M.z);
     });
     TOTAL = {}; Object.keys(ETQ).forEach(function (k) { TOTAL[k] = ETQ[k].f; });
-    prepararCableMotor();
+    prepararCableMotor(); prepararCable12();
   }
   /* ---------- el cable del motor (el otro cable del paso 9). El STL no lo trae: glb_vx.py lo dibuja como un tubo por
      su camino (extras.ruta, escritorio derecho) y su conector aparte. En el paso 9 se tiende desde el motor: el conector
@@ -1257,26 +1276,97 @@ window.zoomSolidWorks = function (o) {
     const tg = puntoRuta(R, s + LARGO_K).sub(p).normalize();
     // el conector del GLB tiene su eje hacia −Z del escritorio derecho (entra en la cara de atrás del control)
     const rq = new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), tg);
-    kc.quaternion.copy(Q_V).multiply(rq);
-    kc.position.copy(p.clone().sub(R.base.clone().applyQuaternion(rq)).applyQuaternion(Q_V).add(VOL));
-    k1.quaternion.copy(Q_V); k1.position.copy(VOL);
+    const M = marcoEn(k, tt);
+    kc.quaternion.copy(M.q).multiply(rq);
+    kc.position.copy(p.clone().sub(R.base.clone().applyQuaternion(rq)).applyQuaternion(M.q).add(M.c));
+    k1.quaternion.copy(M.q); k1.position.copy(M.c);
     let cuantos = 0; while (cuantos < R.hasta.length && R.hasta[cuantos] <= s + 1e-6) cuantos++;
     k1.geometry.setDrawRange(0, 3 * cuantos);
     k1.visible = cuantos > 0; kc.visible = true;
   }
+  /* ---------- el cable de 12 enrollado (#3013, Jon, 21-dic: «no tiene el cargador enrollado y bonito como las otras animaciones»).
+     El método del 7 del de vidrio (#1069): la unidad 12 es el adaptador con su rollo, en el piso desde el paso 0. El tramo suelto
+     (k12) y su conector (k12c) van con ella; en 9.4, con el escritorio ya de pie, el conector sube al control y el cable se
+     desenrolla detrás. El rollo se queda en el piso: nada cuelga en el aire ---------- */
+  let CABLE_12 = {}, RUTA_12 = null;
+  const S12_PISO = 0.02, LARGO_12 = 0.037, S12_LLANO = 0.075, SUBE_12 = 0.0038 - 0.002;   // m
+  function rutaDe(k1) {
+    const ruta = (k1.userData.ruta || []).map(function (p) { return V(p[0], p[1], p[2]); });
+    const largo = [0];
+    for (let i = 1; i < ruta.length; i++) largo.push(largo[i - 1] + ruta[i].distanceTo(ruta[i - 1]));
+    const g = k1.geometry, pos = g.attributes.position, idx = g.index, n = idx.count / 3, tri = [];
+    const a = V(0, 0, 0), b = V(0, 0, 0), c = V(0, 0, 0);
+    for (let k = 0; k < n; k++) {
+      a.fromBufferAttribute(pos, idx.getX(3 * k)); b.fromBufferAttribute(pos, idx.getX(3 * k + 1)); c.fromBufferAttribute(pos, idx.getX(3 * k + 2));
+      const m = a.clone().add(b).add(c).multiplyScalar(1 / 3);
+      let mejor = 0, dm = 1e9;
+      for (let i = 0; i < ruta.length; i++) { const d = ruta[i].distanceToSquared(m); if (d < dm) { dm = d; mejor = i; } }
+      tri.push([largo[mejor], idx.getX(3 * k), idx.getX(3 * k + 1), idx.getX(3 * k + 2)]);
+    }
+    tri.sort(function (x, y) { return x[0] - y[0]; });
+    const nuevo = new Uint32Array(3 * n), hasta = new Float32Array(n);
+    tri.forEach(function (x, k) { nuevo[3 * k] = x[1]; nuevo[3 * k + 1] = x[2]; nuevo[3 * k + 2] = x[3]; hasta[k] = x[0]; });
+    g.setIndex(new THREE.BufferAttribute(nuevo, 1));
+    return { ruta: ruta, largo: largo, total: largo[largo.length - 1], hasta: hasta, base: ruta[ruta.length - 1].clone(), t0: null, t1: null };
+  }
+  function prepararCable12() {
+    const k12 = CABLE_12.k12, kc = CABLE_12.k12c;
+    if (!k12 || !kc) return;
+    RUTA_12 = rutaDe(k12);
+    // el contorno blanco del paso 0 (realismo() lo clonó antes de reordenar): el mismo orden, para dibujar solo lo que se ve
+    const ct = k12.userData.contorno;
+    if (ct) ct.geometry.setIndex(k12.geometry.index.clone());
+    [k12, kc].forEach(function (o) { o.castShadow = true; o.raycast = function () {}; });
+  }
+  // dónde va la punta del cable de 12 (m desde el rollo) en el paso k, segundo tt
+  function s12En(k, tt) {
+    const R = RUTA_12;
+    if (k < 9 || R.t0 === null || tt <= R.t0) return S12_PISO;
+    return S12_PISO + suave(Math.min(1, (tt - R.t0) / (R.t1 - R.t0))) * (R.total - S12_PISO);
+  }
+  function cable12En(k, tt) {
+    const k12 = CABLE_12.k12, kc = CABLE_12.k12c, R = RUTA_12, u = uni("p12");
+    if (!R || !u) return;
+    const o = u.objs[0];          // la pose de la unidad 12 (el rollo): el tramo y el conector van con ella
+    k12.quaternion.copy(o.quaternion); k12.position.copy(o.position);
+    const s = s12En(k, tt), p = puntoRuta(R, s);
+    const tg = puntoRuta(R, s + LARGO_12).sub(p).normalize();
+    // en el piso el conector (Ø7,6) va apoyado: su eje 1,8 mm más arriba que el del cable (Ø4)
+    const enPisoF = Math.max(0, Math.min(1, (S12_LLANO - (s + LARGO_12)) / 0.01 + 1));
+    p.add(V(0, SUBE_12 * enPisoF, 0));
+    const rq = new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), tg);
+    kc.quaternion.copy(o.quaternion).multiply(rq);
+    kc.position.copy(p.clone().sub(R.base.clone().applyQuaternion(rq)).applyQuaternion(o.quaternion).add(o.position));
+    let cuantos = 0; while (cuantos < R.hasta.length && R.hasta[cuantos] <= s + 1e-6) cuantos++;
+    k12.geometry.setDrawRange(0, 3 * cuantos);
+    if (k12.userData.contorno) k12.userData.contorno.geometry.setDrawRange(0, 3 * cuantos);
+    k12.visible = cuantos > 0; kc.visible = true;
+    // en el paso 0 el tramo y el conector se marcan (y se apagan) con 12
+    [k12, kc].forEach(function (m) {
+      if (m.userData.contorno && o.userData.contorno) m.userData.contorno.visible = o.userData.contorno.visible;
+      if (m.material && m.userData.colorBase && o.userData.colorBase) m.material.color.copy(m.userData.colorBase).multiplyScalar(o.material.color.r / Math.max(1e-6, o.userData.colorBase.r));
+    });
+  }
+  // el escritorio en el paso 9: patas arriba y, al final, la vuelta que lo deja de pie (Jon, 23-nov, #940)
+  let VUELTA = null;
+  function armado(u) { return { q: QI, c: u.piv.clone() }; }
+  function marcoEn(k, tt) {
+    if (k === 9 && VUELTA && tt > VUELTA.t0) return VUELTA.en(suave(Math.min(1, (tt - VUELTA.t0) / (VUELTA.t1 - VUELTA.t0))));
+    return { q: Q_V, c: VOL };
+  }
   /* ---------- flechas: la de giro de las lupas del paso 5 («Antes del acople: Aflojar», «Después del acople: Ajustar»)
-     y la del tornillo de ④ que se afloja en el paso 2; las rectas ← → del paso 2 (estirar ④) ---------- */
+     y la del tornillo de 4 que se afloja en el paso 2; las rectas ← → del paso 2 (estirar 4) ---------- */
   let FLECHAS = [];
   function flechaGiro(centro, sentido, eje, radio) {
-    const R = radio || 0.021, pts = [], th0 = 0.35 * Math.PI, arco = 1.45 * Math.PI;
+    const R = radio || 0.021, pts = [], arco = 1.3 * Math.PI, thf = 0.3 * Math.PI, th0 = thf - sentido * arco;   // termina de cara a la cámara (#1065)
     for (let i = 0; i <= 40; i++) { const th = th0 + sentido * arco * i / 40; pts.push(V(0, R * Math.cos(th), R * Math.sin(th))); }
     const mat = new THREE.MeshBasicMaterial({ color: NEON_CELESTE, fog: false });
     const g = new THREE.Group();
-    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.0022, 8, false), mat));
-    const thf = th0 + sentido * arco, tg = V(0, -Math.sin(thf), Math.cos(thf)).multiplyScalar(sentido);
-    const punta = new THREE.Mesh(new THREE.ConeGeometry(0.0058, 0.012, 16), mat);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.0026, 8, false), mat));
+    const tg = V(0, -Math.sin(thf), Math.cos(thf)).multiplyScalar(sentido);
+    const punta = new THREE.Mesh(new THREE.ConeGeometry(0.0085, 0.019, 20), mat);
     punta.quaternion.setFromUnitVectors(V(0, 1, 0), tg);
-    punta.position.copy(pts[pts.length - 1]).addScaledVector(tg, 0.0045);
+    punta.position.copy(pts[pts.length - 1]).addScaledVector(tg, 0.0085);
     g.add(punta);
     if (eje) g.quaternion.setFromUnitVectors(V(1, 0, 0), eje.clone().normalize());
     g.position.copy(centro); g.visible = false;
@@ -1294,7 +1384,7 @@ window.zoomSolidWorks = function (o) {
     escena.add(g);
     return g;
   }
-  // cuándo se cierra cada Ⓙ: cuando la punta del cable pasó 1 cm más allá del punto del camino más cercano a ella
+  // cuándo se cierra cada J: cuando la punta del cable pasó 1 cm más allá del punto del camino más cercano a ella
   function prepararCierres() {
     const R = RUTA_M; if (!R || R.t0 === null) return;
     Object.keys(CERRADOS).forEach(function (n) {
@@ -1311,7 +1401,7 @@ window.zoomSolidWorks = function (o) {
   function cerradosEn(k, tt) {
     Object.keys(CERRADOS).forEach(function (n) {
       const o = CERRADOS[n], si = k === PASO_CABLE && T_CIERRA[n] !== undefined && tt >= T_CIERRA[n];
-      o.visible = si; o.quaternion.copy(Q_V); o.position.copy(VOL);
+      const M = marcoEn(k, tt); o.visible = si; o.quaternion.copy(M.q); o.position.copy(M.c);
       const u = unidades.find(function (x) { return x.nombre === "J" + n.slice(2); });
       if (u) u.objs.forEach(function (m) { m.visible = !si; });
     });
@@ -1346,21 +1436,23 @@ window.zoomSolidWorks = function (o) {
       return { choca: chocan(A, B), a: f(A), b: f(B) };
     },
     caja: function (n) { const u = unidades.find(function (x) { return x.nombre === n; }); const b = new THREE.Box3(); u.objs.forEach(function (o) { b.expandByObject(o); }); return [b.min.toArray().map(function (x) { return +x.toFixed(4); }), b.max.toArray().map(function (x) { return +x.toFixed(4); })]; },
-    pausar: function () { enMarcha = false; }
+    pausar: function () { enMarcha = false; },
+    mirar: function (m, d, r) { enMarcha = false; manual = true; vuelo = null; volarA({ mira: V(m[0], m[1], m[2]), dir: V(d[0], d[1], d[2]), r: r }, true); }
   };
-  const ENC7 = 0.06, DT7 = 0.024;   // m: lo que la varilla de ⑦ va metida en el tubo y lo que el tubo va corrido antes del acople
+  window.__L = window.__vx;
+  const ENC7 = 0.06, DT7 = 0.024;   // m: lo que la varilla de 7 va metida en el tubo y lo que el tubo va corrido antes del acople
   function uni(nombre) { return unidades.find(function (u) { return u.nombre === nombre || u.tipo === nombre; }); }
   // la pose con que arranca el paso k: lo de pasos anteriores, puesto; lo demás, en el piso
   function poseInicial(u, k) {
     if (u.tipo === "T") return volteado(u);
-    if (es4(u) && k === 3) return piso4(u, true);                     // ④ estirado en el piso (paso 2)
+    if (es4(u) && k === 3) return piso4(u, true);                     // 4 estirado en el piso (paso 2)
     if (u.paso >= k) return { q: u.qPiso, c: u.cPiso };
     if (u.grupo && (k === 2 || k === 3)) return enPata(u);
     if (k <= 8) return enMarco(u);
     return volteado(u);
   }
-  // paso 0: el recorrido por las piezas en el orden de la lista del manual (① a ⑫ y Ⓐ a Ⓝ)
-  const LETRAS = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩", "⑪", "⑫", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"];
+  // paso 0: el recorrido por las piezas en el orden de la lista del manual (1 a 12 y A a N)
+  const LETRAS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"];
   let TOUR = [], RUEDAS = [], FINAL = null, SUBPASOS = {};
   function letraEn(tt) { const p = TOUR.find(function (x) { return x.t0 <= tt && tt < x.t1; }); return p ? p.letra : null; }
   let subVisto = null;
@@ -1372,7 +1464,7 @@ window.zoomSolidWorks = function (o) {
     lista.forEach(function (x) { if (x.t0 <= tt) sp = x; });
     const clave = k + "·" + sp.n;
     const bt = document.getElementById("anim-b-txt");
-    if (bt && bt.textContent.indexOf("Paso " + sp.n + " ") !== 0) bt.textContent = "Paso " + sp.n + " · " + sp.corto;
+    if (bt && bt.textContent.indexOf("Paso " + sp.n + " ") !== 0) bt.innerHTML = "Paso " + sp.n + " · " + sp.corto;   // corto trae HTML: artefacto.py pone 1…12 en su círculo (#1064)
     if (subVisto === clave) return;
     subVisto = clave;
     art.innerHTML = "<b>" + sp.n + "</b> · " + sp.txt;
@@ -1391,7 +1483,7 @@ window.zoomSolidWorks = function (o) {
       });
     }
     if (SUBPASOS[k]) pintarSubpaso(k, tt); else subVisto = null;
-    cableMotorEn(k, tt); cerradosEn(k, tt); flechasEn(k, tt);
+    cableMotorEn(k, tt); cable12En(k, tt); cerradosEn(k, tt); flechasEn(k, tt);
   }
   function paradaActual() {
     if (paso !== 0 || !TOUR.length) return null;
@@ -1413,12 +1505,14 @@ window.zoomSolidWorks = function (o) {
     if (!bt) return;
     const i = k === 0 ? paradaActual() : null;
     if (k === 0 && ba) ba.disabled = !(i > 0);
-    let txt = null;
+    let txt = null, html = null;
     if (k === 0 && i >= 0 && i < TOUR.length) {
-      const l = TOUR[i].letra, e = ETQ[l] || { n: l, f: "" };
-      txt = "Paso 0 · " + l + " " + e.n + " " + (TOTAL ? TOTAL[l] : e.f) + " · " + (i + 1) + "/" + TOUR.length;
+      // artefacto.py cambia las claves 1…12 por 1…12: el número de la pieza va en su círculo de CSS, como en la etiqueta (#1064)
+      const l = TOUR[i].letra, e = ETQ[l] || { n: l, f: "" }, resto = " " + e.n + " " + (TOTAL ? TOTAL[l] : e.f) + " · " + (i + 1) + "/" + TOUR.length;
+      txt = "Paso 0 · " + l + resto;
+      html = "Paso 0 · " + (/^\d+$/.test(l) ? '<span class="pz' + (l.length > 1 ? " pz2" : "") + '">' + l + "</span>" : l) + resto;
     } else if (k === 0) txt = "Paso 0 · " + (document.querySelector('.anim-texto[data-paso="0"]') || { dataset: {} }).dataset.titulo;
-    if (txt && bt.textContent !== txt) bt.textContent = txt;
+    if (txt && bt.textContent !== txt) { if (html) bt.innerHTML = html; else bt.textContent = txt; }
     if (navTexto !== i) {
       navTexto = i;
       document.querySelectorAll(".anim-lista-btn").forEach(function (b) {
@@ -1467,7 +1561,7 @@ window.zoomSolidWorks = function (o) {
       const mallas = []; unidades.forEach(function (u) { if (esLlave(u) && u.tipo !== tipo) return; u.objs.forEach(function (o) { o.userData.uni = u.nombre; mallas.push(o); }); });
       const a = anclaDe(tipo, k, t);
       if (!a) return false;
-      // la Ⓝ (14 mm) se mete en la ranura o en la placa: el rayo la daba por tapada aunque se viera. Como las llaves, su
+      // la N (14 mm) se mete en la ranura o en la placa: el rayo la daba por tapada aunque se viera. Como las llaves, su
       // etiqueta no se oculta por el rayo (sale si su cabeza está en cuadro)
       if (tipo === "N") return true;
       const d = a.clone().sub(cam), largo = d.length();
@@ -1508,37 +1602,117 @@ window.zoomSolidWorks = function (o) {
     return { q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)), c: boca.clone().addScaledVector(a, BOCA) };
   }
   function nuevaLlave(letra) { const O = uni(letra); return { u: O, t: 0, pose: enPiso(O), pts: [] }; }
+  /* ---------- movimiento sin saltos: llaves y tornillos del escritorio en L (#1065; traído en #3013) ---------- */
+  const VMAX = 2.5;     // m/s, velocidad de crucero máxima
+  const WMAX = 4.0;     // rad/s (~230°/s), giro máximo de una pieza en el aire
+  function angulo(q1, q2) { return 2 * Math.acos(Math.min(1, Math.abs(q1.dot(q2)))); }
+  function perfilTrapecio(tau) {
+    const a = 0.25, v = 1 / (1 - a);
+    if (tau <= a) return v * tau * tau / (2 * a);
+    if (tau >= 1 - a) { const r = 1 - tau; return 1 - v * r * r / (2 * a); }
+    return v * (tau - a / 2);
+  }
+  // de (c0, q0) por los nodos [{c, q}] en una sola ruta continua; dMin: lo que duraba antes (no se acelera lo que ya iba lento)
+  function rutaFluida(c0, q0, nodos, dMin) {
+    const N = [{ c: c0, q: q0 }].concat(nodos.map(function (x) { return { c: x.c, q: x.q }; })), acum = [0];
+    for (let i = 1; i < N.length; i++) acum.push(acum[i - 1] + N[i].c.distanceTo(N[i - 1].c));
+    // un nodo sin q gira de a poco entre el anterior y el siguiente que sí lo traen, según el camino recorrido
+    for (let i = 1; i < N.length; i++) if (!N[i].q) {
+      let p = i - 1, n = i + 1; while (n < N.length && !N[n].q) n++;
+      const qn = n < N.length ? N[n].q : N[p].q, an = n < N.length ? acum[n] : acum[i], f = an > acum[p] ? (acum[i] - acum[p]) / (an - acum[p]) : 1;
+      N[i].q = N[p].q.clone().slerp(qn, f);
+    }
+    const total = acum[acum.length - 1];
+    // el giro también tiene tope: en el tramo que gira, a la velocidad de crucero, no más de WMAX
+    let durGiro = 0;
+    for (let i = 1; i < N.length; i++) {
+      const l = acum[i] - acum[i - 1], g = angulo(N[i - 1].q, N[i].q);
+      if (g > 1e-4) durGiro = Math.max(durGiro, l > 1e-6 ? (g / l) * total / (0.75 * WMAX) : g / WMAX * 3);
+    }
+    const dur = Math.max(dMin || 0, total / (0.75 * VMAX), durGiro, 0.2);
+    const n = Math.max(2, Math.ceil(dur * 60)), out = [];
+    let j = 1;
+    for (let k = 1; k <= n; k++) {
+      const s = perfilTrapecio(k / n) * total;
+      while (j < N.length - 1 && acum[j] < s) j++;
+      const l = acum[j] - acum[j - 1], f = l > 1e-9 ? Math.min(1, Math.max(0, (s - acum[j - 1]) / l)) : 1;
+      const c = N[j - 1].c.clone().lerp(N[j].c, f), q = N[j - 1].q.clone().slerp(N[j].q, f);
+      out.push({ c: k === n ? N[N.length - 1].c.clone() : c, q: k === n ? N[N.length - 1].q : q, d: dur / n, ease: lineal });
+    }
+    return out;
+  }
   function llaveA(L, t, pose, d, giro) {
+    // con el ritmo de atornillar (L.fluida), un movimiento corto no pasa de VMAX en su pico (la curva suave llega a 3 veces la media)
+    if (L.fluida && !giro) d = Math.max(d, 3 * L.pose.c.distanceTo(pose.c) / VMAX, 3 * angulo(L.pose.q, pose.q) / WMAX);
     if (t > L.t + 1e-6) L.pts.push({ c: L.pose.c.clone(), q: L.pose.q, d: t - L.t });
     L.pts.push({ c: pose.c.clone(), q: pose.q, d: d, giro: giro || 0 });
     L.t = Math.max(t, L.t) + d; L.pose = pose;
   }
+  // la llave por varios puntos en una sola ruta continua (ver rutaFluida)
+  function llaveRuta(L, t, poses, dMin) {
+    if (t > L.t + 1e-6) L.pts.push({ c: L.pose.c.clone(), q: L.pose.q, d: t - L.t });
+    const pts = rutaFluida(L.pose.c, L.pose.q, poses, dMin);
+    pts.forEach(function (p) { L.pts.push(p); });
+    L.t = Math.max(t, L.t) + pts.reduce(function (s, p) { return s + p.d; }, 0); L.pose = poses[poses.length - 1];
+  }
   function llaveAlPiso(L, t, alto) {
     const O = L.u;
+    if (L.fluida) { llaveRuta(L, t, [{ q: null, c: V(L.pose.c.x, alto, L.pose.c.z) }, { q: O.qPiso, c: V(O.cPiso.x, alto, O.cPiso.z) }, enPiso(O)], 2.0); return; }
     llaveA(L, t, { q: L.pose.q, c: V(L.pose.c.x, alto, L.pose.c.z) }, 0.5);
     llaveA(L, L.t, { q: O.qPiso, c: V(O.cPiso.x, alto, O.cPiso.z) }, 0.9);
     llaveA(L, L.t, enPiso(O), 0.6);
   }
   function recLlave(L) { return recorrido(L.u, 0, enPiso(L.u), L.pts); }
+  const T_TRAS = 0.35;     // s entre que la llave sale de un tornillo y el siguiente llega frente a su agujero (#1065)
   function atornillar(recs, L, k, lista, t0, op) {
-    let t = t0;
+    let t = t0, tLibre = t0, tPrevio = t0;
     lista.forEach(function (u, i) {
       const R = Object.assign({}, RITMO[i === 0 && op.lento !== false ? "lento" : "rapido"], op.vueltas ? { vueltas: op.vueltas } : {});
-      const F = op.fin(u), a = entraEn(u, F.q), pre = { q: F.q, c: F.c.clone().addScaledVector(a, -ENTRA) };
+      const en = op.entra || ENTRA, fu = op.fuera || FUERA;
       const vueltas = R.vueltas, sg = Math.sign(u.eje.dot(u.dirCana)) || 1;
-      const tLlega = i === 0 ? t : Math.max(t0, t - R.llega);
-      const pts = op.llega(u, tLlega, pre, R);
-      const fl = pts.reduce(function (s, p) { return s + p.d; }, tLlega);
-      const largo = op.largo(u, F), E0 = poseLlave(bocaEn(u, pre), a, largo), E1 = poseLlave(bocaEn(u, F), a, largo);
-      op.via(L, Math.max(L.t, fl - R.viaje * 0.5), { q: E0.q, c: E0.c.clone().addScaledVector(a, -FUERA) }, R);
+      // sin el salto de giro (#1065): el motor gira «giro: g» del ángulo 2π·g al 0, así que con vueltas que no son enteras (0,15 en
+      // 6.2: 54°) la pieza saltaba ese ángulo al empezar a girar. Las vueltas se parten en enteras (el «giro» del motor: un
+      // múltiplo de 360°, sin salto) y la fracción: el tornillo llega, y la llave entra, ya girados la fracción, y el tramo de
+      // giro la devuelve de a poco (de un cuaternión al otro). Terminan donde terminaban antes y giran lo mismo, sin el salto
+      const ENT = Math.round(vueltas), FRAC = vueltas - ENT;
+      const F = op.fin(u), a = entraEn(u, F.q);
+      const pre = { q: F.q.clone().multiply(new THREE.Quaternion().setFromAxisAngle(u.eje || EJE_X, -sg * FRAC * 2 * Math.PI)), c: F.c.clone().addScaledVector(a, -en) };
+      // el tornillo siguiente no sale del piso con la llave todavía en el anterior (regla de la skill, V30): sale cuando la llave
+      // ya salió por el eje (tLibre). Antes salía R.llega antes de que la llave terminara de alejarse, con la llave todavía
+      // girando en el anterior (23-nov, #1065, Jon: «el movimiento del tornillo y de la llave no es fluido», 6.2)
+      L.fluida = true;
+      // el viaje del tornillo, del piso a su agujero: los mismos puntos de antes, en una sola ruta continua (#1065)
+      // el tornillo se endereza (del piso, acostado, a su pose de entrar) de a poco en todo el viaje, no en el primer tramo; los
+      // dos últimos puntos (el que queda frente al agujero y el agujero) ya van con su pose
+      const ruta = op.llega(u, t, pre, R).map(function (p, j, l) { return { c: p.c, q: j >= l.length - 2 ? p.q : null, d: p.d }; }), P0 = enPiso(u);
+      const pts = rutaFluida(P0.c, P0.q, ruta, ruta.reduce(function (s, p) { return s + p.d; }, 0));
+      const viaje = pts.reduce(function (s, p) { return s + p.d; }, 0);
+      // cuándo sale del piso (revisión de 863eeb6: en 6.2 cada B salía del piso cuando la llave dejaba el anterior y cruzaba 3,5 m
+      // fuera de cuadro: ~3 s con la llave quieta y nada en pantalla). Ahora sale antes, para LLEGAR frente a su agujero
+      // T_TRAS s después de que la llave salió del anterior (tLibre): ya viene en camino, y la regla de la V30 se cumple igual (no
+      // llega mientras la llave está en el de al lado). Nunca antes de que el anterior haya llegado al suyo (tPrevio)
+      // op.seguido: el primero de este grupo sigue al último del grupo anterior con la misma llave, sin otra pieza en medio (D tras
+      // los E; en 6.2, los B de 9 tras los de 8 y los de las pestañas tras los de 9): sale igual de temprano
+      // op.temprano: el primero de un grupo que va sobre una pieza que acaba de llegar (pie 3, motor, 9, control 10) sale del piso a
+      // tiempo para llegar T_TRAS después de t (cuando esa pieza ya está puesta), pero no antes de op.temprano (cuando la pieza sale)
+      const tLlega = i === 0 ? (op.seguido && L.tLibre != null ? Math.max(L.tPrevio, Math.min(t, L.tLibre + T_TRAS - viaje))
+        : op.temprano != null ? Math.max(op.temprano, Math.min(t, t + T_TRAS - viaje)) : t)
+        : Math.max(t0, tPrevio, Math.min(Math.max(tLibre, t - R.llega), tLibre + T_TRAS - viaje));
+      const fl = tLlega + viaje;
+      tPrevio = fl; L.tPrevio = fl;
+      const largo = op.largo(u, F), E1 = poseLlave(bocaEn(u, F), a, largo), E0 = poseLlave(bocaEn(u, { q: F.q, c: pre.c }), a, largo);
+      E0.q = E0.q.clone().multiply(new THREE.Quaternion().setFromAxisAngle(EJE_X, -FRAC * 2 * Math.PI));
+      op.via(L, Math.max(L.t, fl - R.viaje * 0.5), { q: E0.q, c: E0.c.clone().addScaledVector(a, -fu) }, R);
       const tA = L.enEje, tGira = Math.max(L.t + R.encaja, fl + 0.1);
       if (tGira > fl) pts.push({ c: pre.c, q: pre.q, d: tGira - fl });
-      pts.push({ c: F.c, q: F.q, d: R.gira, giro: -sg * vueltas, ease: lineal });
+      // rosca derecha: mirando la cabeza, horario mientras avanza (ver pasos_v40.js)
+      pts.push({ c: F.c, q: F.q, d: R.gira, giro: -sg * ENT, ease: lineal });
       recs.push(recorrido(u, tLlega, enPiso(u), pts));
       llaveA(L, tGira - R.encaja, E0, R.encaja);
-      llaveA(L, tGira, E1, R.gira, -vueltas);
+      llaveA(L, tGira, E1, R.gira, -ENT);
       L.pts[L.pts.length - 1].ease = lineal;
-      llaveA(L, L.t, { q: E1.q, c: E1.c.clone().addScaledVector(a, -FUERA) }, R.sale);
+      llaveA(L, L.t, { q: E1.q, c: E1.c.clone().addScaledVector(a, -fu) }, R.sale);
+      tLibre = L.t; L.tLibre = tLibre;
       if (op.salir) op.salir(L, a, R);
       ENCAJES.push({ paso: k, tornillo: u.nombre, t0: tA, t1: L.t, giro0: tGira, giro1: tGira + R.gira });
       t = L.t;
@@ -1549,12 +1723,12 @@ window.zoomSolidWorks = function (o) {
   // un descuento de choques puede tapar una colisión real)
   const FINOS = [];
   function fino(a, b) { FINOS.push([a, b].sort().join("|")); }
-  // (los Ⓐ no: los agujeros del pie en el STL son más angostos que una M6 y malla contra malla siempre se tocan; LEEME)
+  // (los A no: los agujeros del pie en el STL son más angostos que una M6 y malla contra malla siempre se tocan; LEEME)
   [1, 2].forEach(function (k) { fino("C" + k, "p6"); }); [3, 4].forEach(function (k) { fino("C" + k, "p5"); });
   [5, 6, 7, 8].forEach(function (k) { fino("G" + k, "p9"); fino("G" + k, "p10"); fino("H" + (k - 4), "p9"); });
-  // ⑫ es un cable doblado: su caja orientada es mucho más grande que él; contra lo que tiene cerca va malla contra malla
+  // 12 es un cable doblado: su caja orientada es mucho más grande que él; contra lo que tiene cerca va malla contra malla
   ["p1", "p5", "p11", "B5", "B6", "B7", "B8", "N5", "N6", "N7", "N8"].forEach(function (n) { fino("p12", n); });
-  // cada Ⓑ pasa por el centro de su Ⓝ (agujero de Ø6,4 para un M6): malla contra malla
+  // cada B pasa por el centro de su N (agujero de Ø6,4 para un M6): malla contra malla
   for (let k = 1; k <= 10; k++) fino("B" + k, "N" + k);
   function esFino(par) { const n = par.split("|").sort().join("|"); return FINOS.indexOf(n) >= 0; }
   function trisMundo(o) {
@@ -1607,7 +1781,7 @@ window.zoomSolidWorks = function (o) {
     if (!ka.length || !kb.length) return false;
     return aristasCruzan(ma, ka, mb, kb) || aristasCruzan(mb, kb, ma, ka);
   }
-  // la llave dentro de la cabeza de un tornillo (o en la cabeza de la columna, Ⓚ en el paso 4) toca lo que eso toca
+  // la llave dentro de la cabeza de un tornillo (o en la cabeza de la columna, K en el paso 4) toca lo que eso toca
   // armado; nada más se descuenta
   function llaveExenta(par, k, tt, libres) {
     const n = par.split("|"), l = ["K", "L", "M"];
@@ -1725,7 +1899,7 @@ window.zoomSolidWorks = function (o) {
       }
     };
   }
-  // tornillos que entran de lado (Ⓒ, Ⓓ, Ⓖ): tornillo y llave llegan por arriba hasta `afuera` metros por fuera de la
+  // tornillos que entran de lado (C, D, G): tornillo y llave llegan por arriba hasta `afuera` metros por fuera de la
   // pieza, en el eje del tornillo, bajan a su altura y entran por el eje
   function opDeLado(alto, fin, manija, lejos, lejosLlave) {
     lejos = lejos || 0.12;
@@ -1773,7 +1947,7 @@ window.zoomSolidWorks = function (o) {
     const P = [];
     ENCAJES = []; SUBPASOS = {};
     FLECHAS.forEach(function (f) { escena.remove(f.g); }); FLECHAS = [];
-    // 0 · identificar las piezas: todas caen al piso y la cámara recorre la lista del manual (① a ⑫ y Ⓐ a Ⓝ)
+    // 0 · identificar las piezas: todas caen al piso y la cámara recorre la lista del manual (1 a 12 y A a N)
     const caidas = unidades.map(function (u, i) {
       return recorrido(u, 0.02 * i, { q: u.qPiso, c: u.cPiso.clone().add(V(0, 0.18, 0)) }, [{ c: u.cPiso, q: u.qPiso, d: 0.55, ease: cae }]);
     });
@@ -1803,7 +1977,7 @@ window.zoomSolidWorks = function (o) {
     } });
     P.push(p0);
 
-    // 1 · las patas ② y ① patas arriba; el pie ③ encima de cada una con 4 tornillos Ⓐ, que se aprietan con la llave Ⓛ
+    // 1 · las patas 2 y 1 patas arriba; el pie 3 encima de cada una con 4 tornillos A, que se aprietan con la llave L
     const r1 = [], ALTO1 = 1.05;
     const p2 = uni("p2"), p1 = uni("p1"), p3b = uni("p3b"), p3a = uni("p3a");
     r1.push(llevar(p2, 0.2, enPiso(p2), enPata(p2), 0.95, [0.8, 1.5, 0.9]));
@@ -1832,8 +2006,8 @@ window.zoomSolidWorks = function (o) {
     };
     etiquetasDelPaso(p1d, 1); P.push(p1d);
 
-    // 2 · el travesaño ④ en el piso: se afloja con Ⓛ el tornillo de arriba y se estira (flechas ← →)
-    const r2 = [], cuatro = porTipo["④"], p4a = uni("p4a"), p4b = uni("p4b"), p4c = uni("p4c");
+    // 2 · el travesaño 4 en el piso: se afloja con L el tornillo de arriba y se estira (flechas ← →)
+    const r2 = [], cuatro = porTipo["4"], p4a = uni("p4a"), p4b = uni("p4b"), p4c = uni("p4c");
     // el tornillo que se afloja: el de la derecha de los dos de p4b que quedan arriba (cuerpo 19 del STL, x 43,8)
     const tor = V(0.1875, 0.6523, -0.0622);       // su cabeza en el GLB (x 43,8 · y 29,12 · z 92,51 del STL)
     const PRE = piso4(p4b, false), boca2 = tor.clone().sub(p4b.piv).applyQuaternion(PRE.q).add(PRE.c);
@@ -1849,35 +2023,37 @@ window.zoomSolidWorks = function (o) {
     llaveA(L2, L2.t, { q: E2.q, c: E2.c.clone().add(V(0, 0.08, 0)) }, 0.5);
     ENCAJES.push({ paso: 2, tornillo: "p4b", t0: tA2, t1: L2.t, giro0: tAfl, giro1: tAfl + 2.0 });
     const tEst = L2.t + 0.3, DEST = 2.4;
-    cuatro.forEach(function (u) { r2.push(recorrido(u, tEst, piso4(u, false), [{ c: piso4(u, true).c, q: Q_V, d: DEST }])); });
+    cuatro.forEach(function (u) { r2.push(recorrido(u, tEst, piso4(u, false), [{ c: piso4(u, true).c, q: Q_V, d: DEST }, { c: piso4(u, true).c, q: Q_V, d: 0.5 },
+      { c: piso4(u, false).c, q: Q_V, d: 2.2 }, { c: piso4(u, false).c, q: Q_V, d: 0.5 }, { c: piso4(u, true).c, q: Q_V, d: 2.0 }, { c: piso4(u, true).c, q: Q_V, d: 0.6 }])); });
+    const tFin2 = tEst + DEST + 5.2;
     llaveAlPiso(L2, tEst + DEST + 0.3, 0.5);
     r2.unshift(recLlave(L2));
     const c4 = centroDe(cuatro, function (u) { return piso4(u, true); });
     FLECHAS.push({ paso: 2, g: flechaGiro(boca2.clone().add(V(0, 0.012, 0)), 1, V(0, 1, 0), 0.016), t0: tAfl - 0.4, t1: tAfl + 2.2 });
-    FLECHAS.push({ paso: 2, g: flechaRecta(V(c4.x - 0.08, 0.06, c4.z + 0.07), V(-1, 0, 0), 0.12), t0: tEst - 0.3, t1: tEst + DEST + 0.6 });
-    FLECHAS.push({ paso: 2, g: flechaRecta(V(c4.x + 0.08, 0.06, c4.z + 0.07), V(1, 0, 0), 0.12), t0: tEst - 0.3, t1: tEst + DEST + 0.6 });
-    SUBPASOS[2] = [{ t0: 0, n: "2.1", corto: "Afloja el tornillo de ④", txt: "Con la llave Ⓛ, afloja el tornillo de arriba del travesaño ④, como indica la flecha." },
-      { t0: tEst - 0.3, n: "2.2", corto: "Estira ④", txt: "Estira el travesaño ④ hacia los dos lados, como indican las flechas." }];
+    FLECHAS.push({ paso: 2, g: flechaRecta(V(c4.x - 0.08, 0.06, c4.z + 0.07), V(-1, 0, 0), 0.12), t0: tEst - 0.3, t1: tFin2 + 0.2 });
+    FLECHAS.push({ paso: 2, g: flechaRecta(V(c4.x + 0.08, 0.06, c4.z + 0.07), V(1, 0, 0), 0.12), t0: tEst - 0.3, t1: tFin2 + 0.2 });
+    SUBPASOS[2] = [{ t0: 0, n: "2.1", corto: "Afloja el tornillo de <span class='pz'>4</span>", txt: "Con la llave <span class='pz'>L</span>, afloja el tornillo de arriba del travesaño <span class='pz'>4</span>, como indica la flecha." },
+      { t0: tEst - 0.3, n: "2.2", corto: "Ajusta el ancho de <span class='pz'>4</span>", pausa: tFin2 + 0.05, txt: "Estira o recoge el travesaño <span class='pz'>4</span> hacia los dos lados, como indican las flechas, hasta la medida del tablero." }];
     const p2d = {
       recs: r2,
       tomas: [{ at: 0, mira: V(c4.x, 0.05, c4.z), dir: V(0.2, 0.9, 0.9), r: 0.7 },
         { at: tA2 + 0.6, mira: boca2.clone(), dir: V(0.35, 0.9, 0.7), r: 0.12 },
-        { at: tEst - 0.4, mira: V(c4.x, 0.03, c4.z), dir: V(0.15, 0.85, 0.9), r: 0.72 }]
+        { at: tEst - 0.4, mira: V(c4.x, 0.03, c4.z), dir: V(0.15, 0.85, 0.9), r: 0.56 }]
     };
     etiquetasDelPaso(p2d, 2); P.push(p2d);
 
-    // 3 · las patas de pie (se voltean con su pie); ④ encima de las dos; Ⓔ ×2 por pata desde arriba y Ⓓ por el costado
+    // 3 · las patas de pie (se voltean con su pie); 4 encima de las dos; E ×2 por pata desde arriba y D por el costado
     const r3 = [];
     let t3 = 0.3;
     ["izq", "der"].forEach(function (g) {
       const us = unidades.filter(function (u) { return u.grupo === g; });
-      const madre = us.find(function (u) { return u.tipo === "①" || u.tipo === "②"; });
+      const madre = us.find(function (u) { return u.tipo === "1" || u.tipo === "2"; });
       const A0 = enPata(madre), F = enMarco(madre), ALTO_G = 1.0;
       const rM = grupo(r3, madre, us.filter(function (u) { return u !== madre; }), enPata, t3,
         [{ c: V(A0.c.x, ALTO_G, A0.c.z), q: Q_V, d: 1.0 }, { c: V(F.c.x, ALTO_G, F.c.z), q: QI, d: 1.6 }, { c: F.c, q: QI, d: 1.1 }]);
       t3 = rM.t1 + 0.2;
     });
-    // ④ estirado: sube, se endereza y baja sobre la cabeza de las dos patas
+    // 4 estirado: sube, se endereza y baja sobre la cabeza de las dos patas
     const tCuatro = t3 + 0.2;
     const F4 = enMarco(p4c), I4 = piso4(p4c, true);
     grupo(r3, p4c, [p4a, p4b], function (u) { return piso4(u, true); }, tCuatro,
@@ -1904,7 +2080,7 @@ window.zoomSolidWorks = function (o) {
     };
     etiquetasDelPaso(p3d, 3); P.push(p3d);
 
-    // 4 · ⑧ entra en el pilar del motor (desde adentro, hacia +x); Ⓚ en la cabeza del pilar gira suave mientras entra
+    // 4 · 8 entra en el pilar del motor (desde adentro, hacia +x); K en la cabeza del pilar gira suave mientras entra
     const r4 = [], p8 = uni("p8"), K = uni("K");
     const F8 = enMarco(p8), pre8 = { q: QI, c: F8.c.clone().add(V(-0.12, 0, 0)) };
     r4.push(recorrido(p8, 0.3, enPiso(p8), [{ c: V(p8.cPiso.x, 1.0, p8.cPiso.z), q: QI, d: 0.8 }, { c: V(pre8.c.x, 1.0, pre8.c.z), q: QI, d: 1.4 },
@@ -1912,7 +2088,7 @@ window.zoomSolidWorks = function (o) {
     const tEntra8 = 0.3 + 3.2 + 0.4, DUR8 = 2.6;
     r4[0].way.push({ q: QI, c: F8.c.clone(), t: tEntra8 + DUR8, giro: 0, ease: lineal }); r4[0].t1 = tEntra8 + DUR8;
     r4[0].way.splice(r4[0].way.length - 1, 0, { q: QI, c: pre8.c.clone(), t: tEntra8, giro: 0, ease: suave });
-    // Ⓚ: el brazo corto hacia abajo, su punta en la cabeza del pilar ① (eje de la columna, x 84,85 · y 23,9 del STL); el
+    // K: el brazo corto hacia abajo, su punta en la cabeza del pilar 1 (eje de la columna, x 84,85 · y 23,9 del STL); el
     // brazo largo hacia adelante
     const cabezaPilar = V(0.598, 0.6966 + 0.001, -0.01).add(OFF_M);
     const qK = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 0, 1), V(1, 0, 0), V(0, 1, 0)));
@@ -1933,10 +2109,10 @@ window.zoomSolidWorks = function (o) {
         { at: tEntra8 - 1.2, mira: V(c8.x + 0.04, c8.y + 0.01, c8.z), dir: V(-0.25, 0.55, 1), r: 0.17 },
         { at: tEntra8 + DUR8 + 0.6, mira: V(0.3, 0.6, OFF_M.z), dir: V(0.3, 0.6, 1), r: 0.55 }]
     };
-    SUBPASOS[4] = [{ t0: 0, n: "4", corto: "La barra de transmisión ⑧", txt: "Baje ambos pilares hasta la posición más baja, inserte la barra de transmisión ⑧ en el pilar del lado con el motor. Si no encaja, puede usar la llave S6 para ajustar ligeramente el pilar, tal como se muestra en la figura." }]   // la nota del manual, tal cual;
+    SUBPASOS[4] = [{ t0: 0, n: "4", corto: "La barra de transmisión <span class='pz'>8</span>", txt: "Baje ambos pilares hasta la posición más baja, inserte la barra de transmisión <span class='pz'>8</span> en el pilar del lado con el motor. Si no encaja, puede usar la llave S6 para ajustar ligeramente el pilar, tal como se muestra en la figura." }]   // la nota del manual, tal cual;
     etiquetasDelPaso(p4d, 4); P.push(p4d);
 
-    // 5 · ⑦ entre las dos patas: «Antes del acople: Aflojar» la perilla, se estira hasta el fondo, «Después del acople:
+    // 5 · 7 entre las dos patas: «Antes del acople: Aflojar» la perilla, se estira hasta el fondo, «Después del acople:
     //     Ajustar» (lupas del paso 5, con su flecha de giro)
     const r5 = [], T7 = uni("p7"), R7 = uni("p7b"), K7 = uni("p7c");
     const FT = enMarco(T7), FR = enMarco(R7), FK = enMarco(K7);
@@ -1963,22 +2139,22 @@ window.zoomSolidWorks = function (o) {
     r5.push(recorrido(K7, 0.3, enPiso(K7), ptsK));
     FLECHAS.push({ paso: 5, g: flechaGiro(preK, -1), t0: tAfloja - 0.5, t1: tAfloja + GIRO_K + 0.3 });
     FLECHAS.push({ paso: 5, g: flechaGiro(FK.c, 1), t0: tAjusta - 0.5, t1: tAjusta + GIRO_K + 0.6 });
-    SUBPASOS[5] = [{ t0: 0, n: "5.1", corto: "La barra ⑦", txt: "Pon la barra ⑦ entre las dos patas, con la perilla del lado de la pata ②." },
-      { t0: tAfloja - 0.6, n: "5.2", corto: "Antes del acople: aflojar", txt: "<b>Antes del acople, afloja</b> la perilla de ⑦: gírala como indica la flecha." },
-      { t0: tEstira - 0.1, n: "5.3", corto: "La barra ⑦ hasta el fondo", txt: "Estira ⑦ hasta el fondo: una punta entra en la pata ② y la otra en la barra ⑧." },
-      { t0: tAjusta - 0.6, n: "5.4", corto: "Después del acople: ajustar", txt: "<b>Después del acople, ajusta</b> la perilla de ⑦: gírala al otro lado, como indica la flecha, hasta que quede firme." }];
+    SUBPASOS[5] = [{ t0: 0, n: "5.1", corto: "La barra <span class='pz'>7</span>", txt: "Pon la barra <span class='pz'>7</span> entre las dos patas, con la perilla del lado de la pata <span class='pz'>2</span>." },
+      { t0: tAfloja - 0.6, n: "5.2", corto: "Antes del acople: aflojar", pausa: tAfloja + GIRO_K + 0.15, txt: "<b>Antes del acople, afloja</b> la perilla de <span class='pz'>7</span>: gírala como indica la flecha." },
+      { t0: tEstira - 0.1, n: "5.3", corto: "La barra <span class='pz'>7</span> hasta el fondo", txt: "Estira <span class='pz'>7</span> hasta el fondo: una punta entra en la pata <span class='pz'>2</span> y la otra en la barra <span class='pz'>8</span>." },
+      { t0: tAjusta - 0.6, n: "5.4", corto: "Después del acople: ajustar", pausa: tAjusta + GIRO_K + 0.3, txt: "<b>Después del acople, ajusta</b> la perilla de <span class='pz'>7</span>: gírala al otro lado, como indica la flecha, hasta que quede firme." }];
     const xK = FK.c.x;
     const p5d = {
       recs: r5,
       tomas: [{ at: 0, mira: V(0, 0.55, OFF_M.z), dir: V(0.2, 0.6, 1), r: 0.85 },
         { at: tAfloja - 0.6, mira: V(xK - DT7, FK.c.y, FK.c.z), dir: V(0.3, 0.6, 0.9), r: 0.1 },
-        { at: tEstira - 0.4, mira: V(-0.2, 0.65, OFF_M.z), dir: V(0.2, 0.55, 1), r: 0.55 },
+        { at: tAfloja + GIRO_K + 0.25, mira: V(-0.2, 0.65, OFF_M.z), dir: V(0.2, 0.55, 1), r: 0.55 },
         { at: tAjusta - 0.6, mira: V(xK, FK.c.y, FK.c.z), dir: V(0.3, 0.6, 0.9), r: 0.1 },
         { at: tAjusta + GIRO_K + 0.8, mira: V(0, 0.55, OFF_M.z), dir: V(0.2, 0.6, 1), r: 0.85 }]
     };
     etiquetasDelPaso(p5d, 5); P.push(p5d);
 
-    // 6 · los soportes ⑥ (pata ②) y ⑤ (pata ①) sobre la cabeza de las patas; Ⓒ por el costado; las Ⓝ encima
+    // 6 · los soportes 6 (pata 2) y 5 (pata 1) sobre la cabeza de las patas; C por el costado; las N encima
     const r6 = [], p6 = uni("p6"), p5 = uni("p5");
     r6.push(bajar(p6, 0.3, enMarco(p6), 1.05, [0.8, 1.4, 1.1]));
     r6.push(bajar(p5, 2.0, enMarco(p5), 1.05, [0.8, 1.4, 1.1]));
@@ -1987,10 +2163,10 @@ window.zoomSolidWorks = function (o) {
     const Cs = porTipo.C;
     let tt6 = atornillar(r6, L6, 6, Cs, tC, opDeLado(1.05, enMarco, function () { return V(0, 1, 0); }, 0.12));
     llaveAlPiso(L6, tt6, 1.05);
-    // las Ⓝ: primero las 4 del soporte ⑥, después las 2 de ④ y al final las 4 del ⑤, una tras otra (sin encimarse: la
+    // las N: primero las 4 del soporte 6, después las 2 de 4 y al final las 4 del 5, una tras otra (sin encimarse: la
     // etiqueta sigue a la última que salió, así va siempre en la que está entrando). La cámara se queda cerca: en la
-    // primera hasta que entra, sobre ⑥, en cada una de ④ y sobre ⑤; cambia de toma 1,2 s después de que entra la última
-    // Ⓝ de la toma (ESPERA_N; Jon, 19-nov, #582) y cada Ⓝ siguiente sale cuando la cámara arranca
+    // primera hasta que entra, sobre 6, en cada una de 4 y sobre 5; cambia de toma 1,2 s después de que entra la última
+    // N de la toma (ESPERA_N; Jon, 19-nov, #582) y cada N siguiente sale cuando la cámara arranca
     const tN = tt6 + 0.3, ESPERA_N = 1.2;
     const nN = function (n) { return porTipo.N.filter(function (u) { return u.nombre === "N" + n; })[0]; };
     const Ns = [1, 2, 3, 4, 9, 10, 5, 6, 7, 8].map(nN);
@@ -2010,7 +2186,7 @@ window.zoomSolidWorks = function (o) {
       r6.push(recorrido(u, tN + salidaN[i], enPiso(u), pts));
     });
     const finN = function (i) { return tN + salidaN[i] + (i === 0 ? DUR_N1 : DUR_N); };
-    // el paso sigue 1,8 s con el plano general: la llave Ⓛ, ya en el piso, «espera» hasta ahí (la última Ⓝ dura lo mismo
+    // el paso sigue 1,8 s con el plano general: la llave L, ya en el piso, «espera» hasta ahí (la última N dura lo mismo
     // que las demás)
     llaveA(L6, finN(9) + ESPERA_N + 1.8, L6.pose, 0.01);
     r6.unshift(recLlave(L6));
@@ -2018,9 +2194,9 @@ window.zoomSolidWorks = function (o) {
     const g6 = ENCAJES.filter(function (e) { return e.paso === 6; });
     const bC1 = bocaEn(Cs[0], enMarco(Cs[0])), n1 = enMarco(Ns[0]).c, n9 = enMarco(nN(9)).c, n10 = enMarco(nN(10)).c;
     const sop6 = centroN([1, 2, 3, 4].map(nN)), sop5 = centroN([5, 6, 7, 8].map(nN));
-    SUBPASOS[6] = [{ t0: 0, n: "6.1", corto: "Los soportes ⑥ y ⑤", txt: "Pon el soporte ⑥ sobre la pata ② y el ⑤ sobre la pata ①." },
-      { t0: tC - 0.3, n: "6.2", corto: "Tornillos Ⓒ", txt: "Fija cada soporte por el costado con 2 tornillos Ⓒ (M6×12), con la llave Ⓛ." },
-      { t0: tN - 0.2, n: "6.3", corto: "Almohadillas Ⓝ", txt: "Pon las 10 almohadillas Ⓝ en los agujeros de arriba de los soportes y del travesaño ④." }];
+    SUBPASOS[6] = [{ t0: 0, n: "6.1", corto: "Los soportes <span class='pz'>6</span> y <span class='pz'>5</span>", txt: "Pon el soporte <span class='pz'>6</span> sobre la pata <span class='pz'>2</span> y el <span class='pz'>5</span> sobre la pata <span class='pz'>1</span>." },
+      { t0: tC - 0.3, n: "6.2", corto: "Tornillos <span class='pz'>C</span>", txt: "Fija cada soporte por el costado con 2 tornillos <span class='pz'>C</span> (M6×12), con la llave <span class='pz'>L</span>." },
+      { t0: tN - 0.2, n: "6.3", corto: "Almohadillas <span class='pz'>N</span>", txt: "Pon las 10 almohadillas <span class='pz'>N</span> en los agujeros de arriba de los soportes y del travesaño <span class='pz'>4</span>." }];
     const p6d = {
       recs: r6,
       tomas: [{ at: 0, mira: V(0, 0.6, OFF_M.z), dir: V(0.3, 0.7, 1), r: 0.9 },
@@ -2036,8 +2212,8 @@ window.zoomSolidWorks = function (o) {
     };
     etiquetasDelPaso(p6d, 6); P.push(p6d);
 
-    // 7 · ⑨ y ⑩ entre los soportes, detrás de ④: suben por debajo hasta entrar en los soportes; Ⓖ en cada punta; 4 Ⓖ
-    //     con 4 Ⓗ por el traslape (lupa del paso 7)
+    // 7 · 9 y 10 entre los soportes, detrás de 4: suben por debajo hasta entrar en los soportes; G en cada punta; 4 G
+    //     con 4 H por el traslape (lupa del paso 7)
     const r7 = [], p9 = uni("p9"), p10 = uni("p10");
     function subirBandeja(u, t0) {
       const F = enMarco(u), atras = OFF_M.z - 0.8, bajo = F.c.y - 0.16;
@@ -2051,11 +2227,11 @@ window.zoomSolidWorks = function (o) {
     const Gs = porTipo.G.slice().sort(function (a, b) { return Number(a.nombre.slice(1)) - Number(b.nombre.slice(1)); });
     const Gpuntas = Gs.slice(0, 4), Gtras = Gs.slice(4, 8), Gesc = Gs.slice(8);
     let tt7 = atornillar(r7, L7, 7, Gpuntas, tG, opDeLado(1.05, enMarco, function () { return V(0, 1, 0); }, 0.12));
-    // por el traslape la llave baja derecho a 5 cm de la cabeza: más afuera, su brazo largo cruzaría el travesaño ④
+    // por el traslape la llave baja derecho a 5 cm de la cabeza: más afuera, su brazo largo cruzaría el travesaño 4
     tt7 = atornillar(r7, L7, 7, Gtras, tt7 + 0.3, opDeLado(1.05, enMarco, function () { return V(0, 1, 0); }, 0.04, 0));
     llaveAlPiso(L7, tt7, 1.05);
     r7.unshift(recLlave(L7));
-    // las mariposas: llegan por dentro de la bandeja y se enroscan a mano en la punta de cada Ⓖ
+    // las mariposas: llegan por dentro de la bandeja y se enroscan a mano en la punta de cada G
     let tH = tt7 + 0.2;
     porTipo.H.forEach(function (u, i) {
       const F = enMarco(u), a = entraEn(u, QI), pre = F.c.clone().addScaledVector(a, -0.014), lento = i === 0;
@@ -2066,9 +2242,9 @@ window.zoomSolidWorks = function (o) {
     });
     const g7 = ENCAJES.filter(function (e) { return e.paso === 7; });
     const bG1 = bocaEn(Gpuntas[0], enMarco(Gpuntas[0])), bG5 = bocaEn(Gtras[0], enMarco(Gtras[0])), h1 = enMarco(porTipo.H[0]).c;
-    SUBPASOS[7] = [{ t0: 0, n: "7.1", corto: "Las bandejas ⑨ y ⑩", txt: "Pon las bandejas ⑨ y ⑩ entre los soportes, detrás del travesaño ④." },
-      { t0: tG - 0.3, n: "7.2", corto: "Tornillos Ⓖ", txt: "Fija cada punta de la bandeja al soporte con 2 tornillos Ⓖ (M6×10), con la llave Ⓛ." },
-      { t0: g7[4].t0 - 0.3, n: "7.3", corto: "Ⓖ y Ⓗ en el traslape", txt: "Une ⑨ y ⑩ donde se cruzan: 4 tornillos Ⓖ por delante y una tuerca mariposa Ⓗ en cada uno, por dentro." }];
+    SUBPASOS[7] = [{ t0: 0, n: "7.1", corto: "Las bandejas <span class='pz'>9</span> y <span class='pz pz2'>10</span>", txt: "Pon las bandejas <span class='pz'>9</span> y <span class='pz pz2'>10</span> entre los soportes, detrás del travesaño <span class='pz'>4</span>." },
+      { t0: tG - 0.3, n: "7.2", corto: "Tornillos <span class='pz'>G</span>", txt: "Fija cada punta de la bandeja al soporte con 2 tornillos <span class='pz'>G</span> (M6×10), con la llave <span class='pz'>L</span>." },
+      { t0: g7[4].t0 - 0.3, n: "7.3", corto: "<span class='pz'>G</span> y <span class='pz'>H</span> en el traslape", txt: "Une <span class='pz'>9</span> y <span class='pz pz2'>10</span> donde se cruzan: 4 tornillos <span class='pz'>G</span> por delante y una tuerca mariposa <span class='pz'>H</span> en cada uno, por dentro." }];
     const p7d = {
       recs: r7,
       tomas: [{ at: 0, mira: V(0, 0.55, OFF_M.z - 0.2), dir: V(0.3, 0.5, -1), r: 0.95 },
@@ -2081,8 +2257,8 @@ window.zoomSolidWorks = function (o) {
     };
     etiquetasDelPaso(p7d, 7); P.push(p7d);
 
-    // 8 · el marco patas arriba sobre el tablero (que espera boca abajo); Ⓑ ×10; ⑪ con Ⓕ ×2 (llave Ⓜ); Ⓘ en cada punta
-    //     de la bandeja con Ⓖ (2 a la bandeja y 2 al tablero)
+    // 8 · el marco patas arriba sobre el tablero (que espera boca abajo); B ×10; 11 con F ×2 (llave M); I en cada punta
+    //     de la bandeja con G (2 a la bandeja y 2 al tablero)
     const r8 = [];
     const marco = unidades.filter(function (u) { return u.paso <= 7 && u.tipo !== "T" && !esLlave(u); });
     const M0 = enMarco(p1), M1 = volteado(p1), ALTO8 = 1.45;
@@ -2090,10 +2266,10 @@ window.zoomSolidWorks = function (o) {
       [{ c: V(M0.c.x, ALTO8, M0.c.z), q: QI, d: 1.4 }, { c: V(M1.c.x, ALTO8, M1.c.z), q: Q_V, d: 2.4 }, { c: M1.c, q: Q_V, d: 1.6 }]);
     const tB = 0.3 + 5.4 + 0.4, HB = 0.32;
     const xDentro = function (x) { return Math.sign(x) * 0.36; };
-    // Ⓑ quedan bajo los pies (el marco está patas arriba): tornillos y llave llegan de lado, por entre las patas, a 32 cm
-    // del piso, y bajan derecho sobre su eje (como los Ⓑ del escritorio de vidrio)
-    // la llave gira de a cuarto de vuelta: el Ⓑ de la pestaña de ④ queda a 9 mm de su pared y la manija dando vueltas
-    // enteras pasaría por ahí (como los Ⓑ del escritorio de vidrio)
+    // B quedan bajo los pies (el marco está patas arriba): tornillos y llave llegan de lado, por entre las patas, a 32 cm
+    // del piso, y bajan derecho sobre su eje (como los B del escritorio de vidrio)
+    // la llave gira de a cuarto de vuelta: el B de la pestaña de 4 queda a 9 mm de su pared y la manija dando vueltas
+    // enteras pasaría por ahí (como los B del escritorio de vidrio)
     const opB = {
       fin: volteado,
       vueltas: 0.25,
@@ -2103,7 +2279,7 @@ window.zoomSolidWorks = function (o) {
           { c: V(pre.c.x, HB, pre.c.z), q: pre.q, d: R.llega * 0.25 }, { c: pre.c, q: pre.q, d: R.llega * 0.25 }];
       },
       salir: function (L, a, R) { llaveA(L, L.t, { q: L.pose.q, c: V(L.pose.c.x, HB, L.pose.c.z) }, R.sale * 1.2); },
-      // la llave también va por entre las patas: de un Ⓑ al siguiente por el soporte pasaría por la columna
+      // la llave también va por entre las patas: de un B al siguiente por el soporte pasaría por la columna
       via: function (L, t, afuera, R) {
         llaveA(L, t, { q: L.pose.q, c: V(L.pose.c.x, HB, L.pose.c.z) }, R.viaje * 0.2);
         llaveA(L, L.t, { q: L.pose.q, c: V(xDentro(L.pose.c.x), HB, L.pose.c.z) }, R.viaje * 0.2);
@@ -2112,13 +2288,13 @@ window.zoomSolidWorks = function (o) {
         L.enEje = L.t; llaveA(L, L.t, afuera, R.viaje * 0.2);
       }
     };
-    // el Ⓑ de la ranura de atrás de cada soporte (B4, B8) queda bajo el borde de la bandeja (6,2 cm más arriba con el marco
-    // patas arriba en el lado de ⑥): el tornillo baja 2,5 cm antes de la ranura, del lado del Ⓑ anterior, y entra de lado
-    // por dentro del soporte, por debajo de la bandeja. La llave Ⓛ entra por su brazo corto (con el largo, de 70 mm, en
+    // el B de la ranura de atrás de cada soporte (B4, B8) queda bajo el borde de la bandeja (6,2 cm más arriba con el marco
+    // patas arriba en el lado de 6): el tornillo baja 2,5 cm antes de la ranura, del lado del B anterior, y entra de lado
+    // por dentro del soporte, por debajo de la bandeja. La llave L entra por su brazo corto (con el largo, de 70 mm, en
     // el tornillo, no cabe bajo la bandeja); su brazo largo va a lo largo del soporte y gira de a poco (±10°): dando
     // vueltas toparía las paredes del soporte
     const BAJO = 0.022, ANTES = 0.025, SOBRE = 0.008, GIRO_CORTO = Math.PI / 18;
-    const CORTO_D = V(-0.070, 0, -0.025);           // de la punta del brazo largo (el pivote de Ⓛ) a la del corto, en Ⓛ (m)
+    const CORTO_D = V(-0.070, 0, -0.025);           // de la punta del brazo largo (el pivote de L) a la del corto, en L (m)
     function poseCorto(boca, a, manija) {
       const z = a.clone().normalize().negate(), x = manija.clone().addScaledVector(z, -manija.dot(z)).normalize(), y = z.clone().cross(x);
       const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
@@ -2133,7 +2309,7 @@ window.zoomSolidWorks = function (o) {
         { c: V(D.x, HB, D.z), q: pre.q, d: R.llega * 0.2 }, { c: D, q: pre.q, d: R.llega * 0.3 }, { c: Q, q: pre.q, d: R.llega * 0.2 },
         { c: pre.c, q: pre.q, d: R.llega * 0.15 }];
       const fl = pts.reduce(function (s, p) { return s + p.d; }, t0);
-      // la llave: el brazo largo hacia el Ⓑ anterior; gira de +10° a −10° alrededor del eje del tornillo (rosca derecha)
+      // la llave: el brazo largo hacia el B anterior; gira de +10° a −10° alrededor del eje del tornillo (rosca derecha)
       const man = off.clone().normalize(), rot = function (th) { return man.clone().applyAxisAngle(a, th); };
       const E0 = poseCorto(bocaEn(u, pre), a, rot(GIRO_CORTO)), E1 = poseCorto(bocaEn(u, F), a, rot(-GIRO_CORTO));
       const S = { q: E0.q, c: E0.c.clone().addScaledVector(a, -SOBRE) }, Sd = { q: E0.q, c: S.c.clone().add(off) };
@@ -2167,22 +2343,22 @@ window.zoomSolidWorks = function (o) {
     tt8 = atornillarBajoBandeja(r8, L8, 8, nB(8), nB(7), tt8);
     tt8 = atornillar(r8, L8, 8, [nB(9), nB(10)], tt8, Object.assign({}, opB, { lento: false }));
     llaveAlPiso(L8, tt8, HB);
-    // ⑪ al frente a la derecha, boca abajo como el tablero; Ⓕ con la llave Ⓜ desde arriba
+    // 11 al frente a la derecha, boca abajo como el tablero; F con la llave M desde arriba
     const p11 = uni("p11"), F11 = volteado(p11);
     const t11 = tt8 + 0.2;
     // llega por delante del escritorio (patas arriba el frente es −z), no por encima de la pata con motor
     r8.push(recorrido(p11, t11, enPiso(p11), [{ c: V(p11.cPiso.x, 0.45, p11.cPiso.z), q: QI, d: 0.8 }, { c: V(F11.c.x, 0.45, F11.c.z - 0.3), q: Q_V, d: 1.4 },
       { c: V(F11.c.x, F11.c.y + 0.05, F11.c.z - 0.3), q: Q_V, d: 0.8 }, { c: V(F11.c.x, F11.c.y + 0.05, F11.c.z), q: Q_V, d: 1.0 }, { c: F11.c, q: Q_V, d: 0.6 }]));
     const LM = nuevaLlave("M");
-    // Ⓕ y Ⓜ van por encima de los pies (llegan a 73 cm) y bajan junto al pie de la pata con motor
+    // F y M van por encima de los pies (llegan a 73 cm) y bajan junto al pie de la pata con motor
     let tt8b = atornillar(r8, LM, 8, porTipo.F, t11 + 4.8, opDesdeArriba(0.9, volteado, function () { return V(1, 0, 0); }));
     llaveAlPiso(LM, tt8b, 0.9);
     r8.push(recLlave(LM));
-    // Ⓘ: bajan junto a la pared de atrás de la bandeja hasta el tablero; Ⓖ con la llave Ⓛ
+    // I: bajan junto a la pared de atrás de la bandeja hasta el tablero; G con la llave L
     let tI = tt8b + 0.2;
     porTipo.I.forEach(function (u) { r8.push(bajar(u, tI, volteado(u), 0.5, [0.6, 1.0, 0.8])); tI += 1.2; });
     // el brazo corto de la llave hacia arriba (con V(0, 1, 0) quedaba hacia abajo y tocaba el tablero)
-    // junto a la escuadra la llave gira de a octavo de vuelta: a 4,6 cm del tablero, con el otro Ⓖ a 16 mm y la pared de
+    // junto a la escuadra la llave gira de a octavo de vuelta: a 4,6 cm del tablero, con el otro G a 16 mm y la pared de
     // la bandeja cerca, la manija dando vueltas enteras pasaría por ahí
     const opIlado = Object.assign(opDeLado(0.5, volteado, function () { return V(0, -1, 0); }, 0.1), { vueltas: 0.125 });
     const opIarriba = Object.assign(opDesdeArriba(0.5, volteado, function () { return V(0, 0, -1); }), { vueltas: 0.125 });
@@ -2196,8 +2372,8 @@ window.zoomSolidWorks = function (o) {
     const g8 = ENCAJES.filter(function (e) { return e.paso === 8; });
     const bB1 = bocaEn(Bs[0], volteado(Bs[0])), bF1 = bocaEn(porTipo.F[0], volteado(porTipo.F[0])), cI1 = volteado(porTipo.I[0]).c;
     const iF = g8.findIndex(function (e) { return e.tornillo === porTipo.F[0].nombre; }), iG = g8.findIndex(function (e) { return e.tornillo === Gesc[0].nombre; });
-    const escC = centroDe(unidades.filter(function (u) { return !esLlave(u) && u.paso <= 9 && u.nombre !== "J4"; }), volteado);
-    // B4 y B8, bajo la bandeja: su toma, casi desde arriba (el marco está patas arriba) y apenas corrida hacia el Ⓑ
+    const escC = centroDe(unidades.filter(function (u) { return !esLlave(u) && u.paso <= 9 && u.nombre !== "J4" && u.nombre !== "p12"; }), volteado);
+    // B4 y B8, bajo la bandeja: su toma, casi desde arriba (el marco está patas arriba) y apenas corrida hacia el B
     // anterior, para mirar por delante del borde de la bandeja (0,5 cm delante del tornillo y 5,2 cm por encima de su
     // cabeza). Por dentro del soporte la tapaba la columna; desde atrás, la pared de la bandeja
     const eB = function (n) { return g8.filter(function (e) { return e.tornillo === "B" + n; })[0]; };
@@ -2207,9 +2383,9 @@ window.zoomSolidWorks = function (o) {
     };
     const tb4 = tomaBajo(4, 3), tb8 = tomaBajo(8, 7);
     SUBPASOS[8] = [{ t0: 0, n: "8.1", corto: "El marco sobre el tablero", txt: "Pon el tablero boca abajo y el marco patas arriba encima." },
-      { t0: tB - 0.3, n: "8.2", corto: "Tornillos Ⓑ", txt: "Fija el marco al tablero con los 10 tornillos Ⓑ (M6×16), con la llave Ⓛ." },
-      { t0: t11 - 0.2, n: "8.3", corto: "El control ⑪", txt: "Pon el control ⑪ y fíjalo con 2 tornillos Ⓕ (M4×12) y la llave Ⓜ." },
-      { t0: tI - 0.2, n: "8.4", corto: "Escuadras Ⓘ", txt: "En cada punta de la bandeja pon una escuadra Ⓘ: 2 tornillos Ⓖ a la bandeja y 2 al tablero." }];
+      { t0: tB - 0.3, n: "8.2", corto: "Tornillos <span class='pz'>B</span>", txt: "Fija el marco al tablero con los 10 tornillos <span class='pz'>B</span> (M6×16), con la llave <span class='pz'>L</span>." },
+      { t0: t11 - 0.2, n: "8.3", corto: "El control <span class='pz pz2'>11</span>", txt: "Pon el control <span class='pz pz2'>11</span> y fíjalo con 2 tornillos <span class='pz'>F</span> (M4×12) y la llave <span class='pz'>M</span>." },
+      { t0: tI - 0.2, n: "8.4", corto: "Escuadras <span class='pz'>I</span>", txt: "En cada punta de la bandeja pon una escuadra <span class='pz'>I</span>: 2 tornillos <span class='pz'>G</span> a la bandeja y 2 al tablero." }];
     const p8d = {
       recs: r8,
       tomas: [{ at: 0, mira: V(0, 0.5, -0.5), dir: V(0.35, 0.55, 1), r: 1.25 },
@@ -2228,7 +2404,7 @@ window.zoomSolidWorks = function (o) {
     };
     etiquetasDelPaso(p8d, 8); P.push(p8d);
 
-    // 9 · la conexión: los amarres Ⓙ bajo el tablero, el cable del motor hasta el control y el adaptador ⑫ al control
+    // 9 · la conexión: los amarres J bajo el tablero, el cable del motor hasta el control y el adaptador 12 al control
     const r9 = [];
     let t9 = 0.3;
     porTipo.J.filter(function (u) { return u.paso === 9; }).forEach(function (u, i) {
@@ -2239,34 +2415,60 @@ window.zoomSolidWorks = function (o) {
     const tJ = t9 + 2.0 + 2.5;
     const tK0 = tJ + 0.3, DUR_K = 5.0, ESPERA_K = 1.0;
     if (RUTA_M) { RUTA_M.t0 = tK0; RUTA_M.t1 = tK0 + DUR_K; prepararCierres(); }
-    // ⑫: llega por debajo de los pies (a 45 cm), entra por detrás del control y su conector entra en la boca; se queda
-    // puesto ESPERA_12 con la cámara cerca (Jon, 19-nov, #582: «hay que tenerlo ahí… y ahí sí nos alejamos»)
-    const p12 = uni("p12"), F12 = volteado(p12), ESPERA_12 = 1.2;
-    const lejos12 = F12.c.clone().add(V(0, 0, 0.10)), cerca12 = F12.c.clone().add(V(0, 0, 0.012));
-    const t12 = tK0 + DUR_K + ESPERA_K + 0.3;
-    // por fuera del escritorio: primero hacia el frente (−z, patas arriba) y por delante hasta su sitio; por encima de la
-    // pata con motor se llevaba la columna
-    r9.push(recorrido(p12, t12, enPiso(p12), [{ c: V(p12.cPiso.x, 0.45, p12.cPiso.z), q: Q_V, d: 0.9 }, { c: V(p12.cPiso.x, 0.45, -0.62), q: Q_V, d: 1.1 },
-      { c: V(lejos12.x, 0.45, -0.62), q: Q_V, d: 0.7 }, { c: V(lejos12.x, 0.45, lejos12.z), q: Q_V, d: 0.8 },
-      { c: lejos12, q: Q_V, d: 1.0 }, { c: cerca12, q: Q_V, d: 1.4 }, { c: F12.c, q: Q_V, d: 0.8 }, { c: F12.c, q: Q_V, d: ESPERA_12 }]));
-    const fin12 = t12 + 6.7;                         // cuando el conector termina de entrar
-    SUBPASOS[9] = [{ t0: 0, n: "9.1", corto: "Amarres Ⓙ", txt: "Pega 3 amarres Ⓙ bajo el tablero." },
-      { t0: tK0 - 0.2, n: "9.2", corto: "Cable del motor", txt: "Pasa el cable del motor por los amarres Ⓙ y conéctalo al control ⑪." },
-      { t0: t12 - 0.2, n: "9.3", corto: "El adaptador ⑫", txt: "Conecta el adaptador ⑫ al control ⑪." }];
-    // el final: el escritorio armado, patas arriba como en el manual, al centro y mirado desde el lado del control
-    const esc = caja(unidades.filter(function (u) { return !esLlave(u) && u.nombre !== "J4"; }), volteado);
+    // la vuelta (Jon, 23-nov, #940): entre dos personas el escritorio se voltea y queda de pie. 12 se conecta después: el adaptador y su
+    // rollo se quedan en el piso (#3013, como el escritorio eléctrico, #3012)
+    const p12 = uni("p12"), F12 = armado(p12);
+    const tV0 = tK0 + DUR_K + ESPERA_K + 0.6, DUR_V = 4.0;
+    const caja0 = caja(unidades.filter(function (u) { return !esLlave(u) && u !== p12 && u.nombre !== "J4"; }), armado);
+    const esquinas = [];
+    [caja0.min.x, caja0.max.x].forEach(function (x) { [caja0.min.y, caja0.max.y].forEach(function (y) { [caja0.min.z, caja0.max.z].forEach(function (z) { esquinas.push(V(x, y, z)); }); }); });
+    VUELTA = { t0: tV0, t1: tV0 + DUR_V, en: function (s) {
+      const q = new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), Math.PI * (1 - s));
+      let ymin = 1e9; esquinas.forEach(function (e) { ymin = Math.min(ymin, e.clone().applyQuaternion(q).y); });
+      const c = V(VOL.x * (1 - s), Math.max(VOL.y * (1 - s), 0.004 * (1 - s) - ymin), VOL.z * (1 - s));
+      return { q: q, c: c };
+    } };
+    const MV0 = { q: Q_V, c: VOL }, qi0 = Q_V.clone().invert(), NV = Math.ceil(DUR_V * 30);
+    unidades.forEach(function (u) {
+      if (esLlave(u) || u === p12 || u.nombre === "J4") return;      // 12 se conecta después, con el escritorio de pie
+      let rec = r9.find(function (r) { return r.u === u; });
+      const P0 = rec ? poseEn(rec, rec.t1) : volteado(u);
+      const qL = qi0.clone().multiply(P0.q), cL = P0.c.clone().sub(MV0.c).applyQuaternion(qi0);
+      const pts = [];
+      if (rec) pts.push({ c: P0.c.clone(), q: P0.q, d: tV0 - rec.t1 });
+      for (let i = 1; i <= NV; i++) {
+        const M = VUELTA.en(suave(i / NV));
+        pts.push({ c: cL.clone().applyQuaternion(M.q).add(M.c), q: M.q.clone().multiply(qL), d: DUR_V / NV, ease: lineal });
+      }
+      if (rec) { let tr = rec.t1; pts.forEach(function (p) { tr += p.d; rec.way.push({ q: p.q, c: p.c.clone(), t: tr, giro: 0, ease: p.ease || suave }); }); rec.t1 = tr; }
+      else r9.push(recorrido(u, tV0, P0, pts));
+    });
+    const finV = tV0 + DUR_V;
+    const t12 = finV + 0.8, B12 = 0.12, DUR_12 = 4.0, ESPERA_12 = 1.2, t12c = t12 + 0.6 + 0.9 + 1.4 + 0.9 + 0.5 + 0.3;
+    if (RUTA_12) { RUTA_12.t0 = t12c; RUTA_12.t1 = t12c + DUR_12; }
+    r9.push(recorrido(p12, t12, enPiso(p12), [{ c: V(p12.cPiso.x, B12, p12.cPiso.z), q: QI, d: 0.6 }, { c: V(p12.cPiso.x, B12, 0.6), q: QI, d: 0.9 },
+      { c: V(F12.c.x, B12, 0.6), q: QI, d: 1.4 }, { c: V(F12.c.x, B12, F12.c.z), q: QI, d: 0.9 }, { c: F12.c, q: QI, d: 0.5 },
+      { c: F12.c, q: QI, d: 0.3 + DUR_12 + ESPERA_12 }]));
+    const fin12 = t12c + DUR_12;                      // cuando el conector termina de entrar
+    SUBPASOS[9] = [{ t0: 0, n: "9.1", corto: "Amarres <span class='pz'>J</span>", txt: "Pega 3 amarres <span class='pz'>J</span> bajo el tablero." },
+      { t0: tK0 - 0.2, n: "9.2", corto: "Cable del motor", txt: "Pasa el cable del motor por los amarres <span class='pz'>J</span>, cierra sus correas y conéctalo al control <span class='pz pz2'>11</span>." },
+      { t0: tV0 - 0.4, n: "9.3", corto: "Voltea el escritorio", txt: "Entre dos personas, voltea el escritorio y ponlo de pie sobre sus patas." },
+      { t0: t12 - 0.2, n: "9.4", corto: "El adaptador <span class='pz pz2'>12</span>", txt: "Pon el adaptador <span class='pz pz2'>12</span> en el piso, desenrolla el cable y conéctalo al control <span class='pz pz2'>11</span>." }];
+    // el final: el escritorio armado y de pie, al centro
+    const esc = caja(unidades.filter(function (u) { return !esLlave(u) && u.nombre !== "J4"; }), armado);
     const centro = esc.getCenter(V(0, 0, 0)), radio = esc.getSize(V(0, 0, 0)).length() * 0.36;
-    FINAL = { mira: centro, dir: V(0.45, 0.6, -1), r: radio, caja: esc };
-    const cJ = volteado(porTipo.J[0]).c;
-    const caja12 = caja([p12], volteado), c12 = caja12.getCenter(V(0, 0, 0)), r12 = caja12.getSize(V(0, 0, 0)).length() * 0.5;
+    FINAL = { mira: centro, dir: V(0.42, 0.45, 1), r: radio, caja: esc };
+    const cJ = volteado(porTipo.J[0]).c, K12 = CABLE_12.k12c ? cajaDe([CABLE_12.k12c]).getCenter(V(0, 0, 0)) : F12.c;
     const p9d = {
       recs: r9,
       tomas: [{ at: 0, mira: V(cJ.x, 0.08, cJ.z), dir: V(0.3, 0.9, -0.8), r: 0.3 },
-        { at: tK0 - 0.3, mira: V(cJ.x, 0.12, cJ.z), dir: V(0.4, 0.9, -0.9), r: 0.3 },
-        { at: t12 - 0.2, mira: V(F11.c.x + 0.1, 0.05, F11.c.z), dir: V(0.4, 0.8, -0.9), r: 0.3 },
-        // de cerca mientras entra el conector, con ⑫ entero (conector, cable y adaptador) en cuadro, también en el celular
-        { at: t12 + 4.4, mira: c12, dir: V(0.4, 0.9, -0.75), r: r12 },
-        { at: fin12 + 0.6, mira: FINAL.mira, dir: FINAL.dir, r: FINAL.r }]
+        { at: tK0 - 0.3, mira: V(cJ.x, 0.08, cJ.z), dir: V(-0.5, 0.8, -0.8), r: 0.2 },
+        { at: tV0 - 0.4, mira: V(0, 0.4, 0), dir: V(0.9, 0.5, 0.6), r: 1.15 },
+        { at: finV + 0.4, mira: V(F12.c.x + 0.15, 0.3, F12.c.z + 0.15), dir: V(0.5, 0.5, 1), r: 0.62 },
+        { at: t12c - 0.5, mira: V(F12.c.x + 0.1, 0.34, F12.c.z + 0.1), dir: V(-0.75, 0.12, 0.85), r: 0.42 },
+        // de cerca hasta 0,6 s después de que entra el conector (Jon, 19-nov, #582)
+        { at: t12c + DUR_12 * 0.6, mira: K12, dir: V(-1, -0.45, -0.55), r: 0.1 },
+        { at: fin12 + 0.7, mira: FINAL.mira, dir: FINAL.dir, r: FINAL.r }]
     };
     etiquetasDelPaso(p9d, 9); P.push(p9d);
     P.forEach(function (p) { p.dur = Math.max.apply(null, p.recs.map(function (r) { return r.t1; })) + 0.3; });
@@ -2286,6 +2488,44 @@ window.zoomSolidWorks = function (o) {
 
   /* ---------- cámara: cada paso trae sus tomas; si la persona toca el modelo, la cámara es suya hasta el próximo paso ---------- */
   let manual = false, toma = 0, vuelo = null;
+  /* ---------- pausas con mensaje: la animación espera la flecha › (Jon, 23-nov) ---------- */
+  const PAUSAS = {"2.2": {"titulo": "Ajusta el ancho", "texto": "Estira o recoge el travesaño <span class=\"pz\">4</span>, como muestran las flechas, hasta la medida del tablero."}, "5.2": {"titulo": "Antes del acople: afloja la perilla", "texto": "Gira la perilla de <span class=\"pz\">7</span> como indica la flecha, hasta que la barra se pueda estirar."}, "5.4": {"titulo": "Después del acople: ajusta la perilla", "texto": "Gira la perilla de <span class=\"pz\">7</span> al otro lado, como indica la flecha, hasta que quede firme."}};
+  let pausa = null;
+  const cajaPausa = document.getElementById("vs-pausa");
+  function pausaEntre(k, t0, t1) {
+    const lista = (typeof SUBPASOS !== "undefined" && SUBPASOS[k]) || [];
+    for (let i = 0; i < lista.length; i++) {
+      const sp = lista[i];
+      if (sp.pausa != null && PAUSAS[sp.n] && t0 < sp.pausa && sp.pausa <= t1) return { k: k, n: sp.n, t: sp.pausa };
+    }
+    return null;
+  }
+  function mostrarPausa(pa) {
+    pausa = pa; if (!cajaPausa) return;
+    const m = PAUSAS[pa.n];
+    document.getElementById("vs-pausa-t").innerHTML = m.titulo;   // HTML que arma artefacto.py (números en círculo, #1064)
+    document.getElementById("vs-pausa-x").innerHTML = m.texto;
+    cajaPausa.hidden = false;
+    const s = document.getElementById("anim-b-sig"); if (s) s.classList.add("vs-espera");
+  }
+  function ocultarPausa() {
+    pausa = null; if (!cajaPausa) return;
+    cajaPausa.hidden = true;
+    const s = document.getElementById("anim-b-sig"); if (s) s.classList.remove("vs-espera");
+  }
+  function seguirPausa() { if (!pausa) return false; ocultarPausa(); enMarcha = true; return true; }
+  // la flecha › sigue la animación desde la pausa (antes de la navegación de los pasos: se escucha en window, en captura)
+  window.addEventListener("click", function (ev) {
+    if (!pausa || !ev.target.closest) return;
+    if (ev.target.closest("#anim-b-sig, #anim-sig")) { ev.stopPropagation(); ev.preventDefault(); seguirPausa(); }
+    else if (ev.target.closest("#anim-b-ant, #anim-ant, #anim-rep, .anim-punto, .anim-lista-btn")) ocultarPausa();
+  }, true);
+  window.addEventListener("keydown", function (ev) {
+    if (!pausa) return;
+    if (ev.target && ev.target.closest && ev.target.closest("input, textarea")) return;
+    if (ev.key === "ArrowRight") { ev.stopImmediatePropagation(); ev.preventDefault(); seguirPausa(); }
+    else if (ev.key === "ArrowLeft") ocultarPausa();
+  }, true);
   /* ---------- la velocidad: ×1, ×1,5, ×1,75 y ×2 (Jon, 19-nov) ---------- */
   const VELOCIDADES = [1, 1.5, 1.75, 2], CLAVE_VEL = "versus-velocidad";
   let VEL = 1;
@@ -2344,6 +2584,7 @@ window.zoomSolidWorks = function (o) {
     if (reducido) {
       const tm = PASOS[paso].tomas; volarA(tm[tm.length - 1], true); toma = tm.length;
     }
+    ocultarPausa();
     aplicar(paso, t);
     enMarcha = true;
   }
@@ -2510,7 +2751,7 @@ window.zoomSolidWorks = function (o) {
     if (etiquetas[tipo]) return etiquetas[tipo];
     const d = ETQ[tipo] || { n: tipo, s: "", f: "" };
     const div = document.createElement("div"); div.className = "eti-anim";
-    const b = document.createElement("b"); b.textContent = d.s;
+    const b = document.createElement("b"); b.textContent = d.s; if (/^\d+$/.test(d.s)) b.className = "pz";
     const s = document.createElement("span"); s.textContent = d.n;
     div.append(b, s);
     if (d.f) { const m = document.createElement("span"); m.className = "m"; m.textContent = d.f; div.append(m); }
@@ -2591,7 +2832,7 @@ window.zoomSolidWorks = function (o) {
     const dt = Math.min(0.1, (ahora - (antes || ahora)) / 1000); antes = ahora;
     if (!aLaVista || !PASOS.length) return;
     const p = PASOS[paso];
-    if (enMarcha && t < p.dur) { t = Math.min(p.dur, t + dt * VEL); aplicar(paso, t); }
+    if (enMarcha && t < p.dur) { const tn = Math.min(p.dur, t + dt * VEL), pa = pausaEntre(paso, t, tn); if (pa) { t = pa.t; enMarcha = false; mostrarPausa(pa); } else t = tn; aplicar(paso, t); }
     if (!manual && !reducido) {
       while (toma < p.tomas.length && p.tomas[toma].at <= t) { volarA(p.tomas[toma], false); toma++; }
     }
@@ -2715,7 +2956,10 @@ window.zoomSolidWorks = function (o) {
     recDe: function (n) { const r = PASOS[paso].recs.find(function (x) { return x.u.nombre === n && !x.quieto; }); return r ? [r.t0, r.t1] : null; },
     parada: function () { return paradaActual(); },
     subpasos: function (k) { return (SUBPASOS[k] || []).slice(); },
-    alFinal: function () { t = PASOS[paso].dur; aplicar(paso, t); },
+    alFinal: function () { ocultarPausa(); t = PASOS[paso].dur; aplicar(paso, t); },
+    pausa: function () { return pausa ? { n: pausa.n, t: pausa.t } : null; },
+    pausas: function (k) { return ((typeof SUBPASOS !== "undefined" && SUBPASOS[k]) || []).filter(function (sp) { return sp.pausa != null && PAUSAS[sp.n]; }).map(function (sp) { return { n: sp.n, t: sp.pausa }; }); },
+    enMarcha: function () { return enMarcha; },
     choques: function () {
       const objs = []; unidades.forEach(function (u) { u.objs.forEach(function (o) { o.userData.uni = u.nombre; objs.push(o); }); });
       const libres = new Set();
@@ -2742,26 +2986,5 @@ window.zoomSolidWorks = function (o) {
 })();
 </script>
 <!-- /anim:js -->
-<script>
-(function () {
-  const C = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫";
-  function convertir(el) {
-    const tx = []; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
-    while ((n = w.nextNode())) if (/[①-⑫]/.test(n.nodeValue)) tx.push(n);
-    tx.forEach(function (nodo) {
-      const f = document.createDocumentFragment();
-      nodo.nodeValue.split(/([①-⑫])/).forEach(function (s) {
-        const i = C.indexOf(s);
-        if (s.length === 1 && i >= 0) { const sp = document.createElement("span"); sp.className = i >= 9 ? "pz pz2" : "pz"; sp.textContent = String(i + 1); f.append(sp); }
-        else if (s) f.append(document.createTextNode(s));
-      });
-      nodo.replaceWith(f);
-    });
-  }
-  function revisar() { document.querySelectorAll(".anim-lista .cod, .eti-anim > b").forEach(convertir); }
-  revisar();
-  new MutationObserver(revisar).observe(document.body, { childList: true, subtree: true });
-})();
-</script>
 </body>
 </html>
