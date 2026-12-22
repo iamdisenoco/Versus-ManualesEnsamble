@@ -16,13 +16,16 @@
   h2 { font-size: .95rem; font-weight: 600; color: #aab4bf; margin: 28px 0 12px; letter-spacing: .02em; }
   p + h2 { margin-top: 0; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-  a { display: flex; justify-content: space-between; align-items: center; min-height: 56px; padding: 0 18px;
+  a, .en-proceso > li { display: flex; justify-content: space-between; align-items: center; min-height: 56px; padding: 0 18px;
     border: 1px solid rgba(255,255,255,.14); border-radius: 12px; color: #eef2f6; text-decoration: none; }
   a:hover { border-color: #5cc8ff; }
   a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   a span { color: #5cc8ff; }
   a .nuevo { color: #04121a; background: #5cc8ff; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; margin-left: 10px; }
   a b { font-weight: 400; flex: 1; }
+  .en-proceso > li { box-sizing: border-box; min-height: 58px; flex-wrap: wrap; gap: 6px 12px; padding-block: 8px; }
+  .estado-manual { color: #aab4bf; background: #202932; font-size: .72rem; font-weight: 700;
+    letter-spacing: .06em; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -44,6 +47,17 @@
     <li><a href="escritorio-electrico/"><b>Escritorio elevable eléctrico <span class="nuevo">Nuevo</span></b> <span>›</span></a></li>
     <li><a href="escritorio-vx/"><b>Escritorio VX con luces <span class="nuevo">Nuevo</span></b> <span>›</span></a></li>
   </ul>
+  <section aria-labelledby="titulo-en-proceso">
+    <h2 id="titulo-en-proceso">En proceso</h2>
+    <ul class="en-proceso" role="list">
+      <li><span>Escritorio asimétrico</span><span class="estado-manual">En proceso</span></li>
+      <li><span>Escritorio RGB gamer</span><span class="estado-manual">En proceso</span></li>
+      <li><span>Escritorio elevable manual</span><span class="estado-manual">En proceso</span></li>
+      <li><span>Escritorio en L redondeado</span><span class="estado-manual">En proceso</span></li>
+      <li><span>Escritorio en K</span><span class="estado-manual">En proceso</span></li>
+      <li><span>Silla F20</span><span class="estado-manual">En proceso</span></li>
+    </ul>
+  </section>
 </main>
 </body>
 </html>
