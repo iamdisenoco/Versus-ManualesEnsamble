@@ -666,6 +666,32 @@ dialog.lupa::backdrop { background: rgba(0, 0, 0, 0.6); }
 .v40-ficha-lista { margin: 0 0 16px; padding-inline-start: 1.25em; color: #e6edf5; list-style: disc; }
 .v40-ficha-lista li + li { margin-top: 6px; }
 </style>
+<style id="vs-medida-estilos">
+#vs-medida-tornillo {
+  position: absolute; z-index: 5; inset-inline: 0; margin-inline: auto;
+  bottom: 12px; box-sizing: border-box;
+  width: min(340px, calc(100% - 24px)); max-height: calc(100% - 70px);
+  overflow: auto; overflow-wrap: anywhere;
+  border: 1px solid #5cc8ff; border-radius: 12px; padding: 10px 12px;
+  color: #fff; background: #0b0f17; box-shadow: 0 6px 24px #0008;
+  font: 0.9rem/1.35 var(--texto, sans-serif);
+}
+.solo-armado #vs-medida-tornillo {
+  --espacio-barra-medida: calc(max(10px, env(safe-area-inset-bottom, 0px)) + var(--alto-barra, 120px) + 10px);
+  bottom: var(--espacio-barra-medida);
+  max-height: calc(100% - var(--espacio-barra-medida) - 62px);
+}
+#vs-medida-tornillo h2 { margin: 0 0 4px; font-size: 1.05rem; color: inherit; }
+#vs-medida-tornillo p { margin: 0 0 5px; color: inherit; }
+#vs-medida-tornillo .v40-boton { margin-top: 2px; }
+.solo-armado .anim-marco:has(#vs-medida-tornillo:not([hidden])) .anim-barra:has(#vs-vel-btn[aria-expanded="true"]) {
+  z-index: 6;
+}
+#vs-medida-anuncio {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+</style>
 </head>
 <body class="solo-armado">
 <main class="envoltura">
@@ -848,6 +874,15 @@ body { font-synthesis: none; }
             <div class="v40-botones"><button type="button" class="v40-boton v40-fuerte" id="v40-otra-vez">Ver el manual de nuevo</button>
               <button type="button" class="v40-boton" id="v40-cerrar">Cerrar</button></div></div>
         </div>
+        <aside id="vs-medida-tornillo" aria-labelledby="vs-medida-titulo" hidden>
+          <h2 id="vs-medida-titulo">Cómo se mide un tornillo</h2>
+          <p>Ejemplo: <strong>M6×16</strong>. M indica rosca métrica.</p>
+          <p>El manual no indica la medida de este tornillo.</p>
+          <p><strong>Diámetro de la rosca:</strong> 6 mm.</p>
+          <p><strong>Largo nominal:</strong> 16 mm. En un tornillo como este se mide de debajo de la cabeza a la punta.</p>
+          <button type="button" class="v40-boton v40-fuerte">Continuar</button>
+        </aside>
+        <div id="vs-medida-anuncio" role="status"></div>
         <canvas id="anim-lienzo" aria-label="Animación del armado de la silla ergonómica Versus E-50. Arrastra para girar, pellizca para acercar."></canvas>
         <div class="visor-estado" id="anim-estado">La animación se carga al llegar aquí…</div>
         <div class="guias" id="anim-guias"></div>
@@ -1402,6 +1437,7 @@ window.zoomSolidWorks = function (o) {
     return t < TOUR[0].t0 || reducido ? -1 : TOUR.length;
   }
   function irParada(i) {
+    cerrarMedidaTornillo();
     terminarArrastre();
     pausaUsuario = false;
     if (paso !== 0) irPaso(0);
@@ -2175,6 +2211,8 @@ window.zoomSolidWorks = function (o) {
   }
 
   function irPaso(k) {
+    cerrarMedidaTornillo();
+    if (k === medidaTornillo.paso) antes = 0;
     terminarArrastre();
     // se acota antes de todo: con el modelo cargando, varios «Siguiente» seguidos no pueden pasar del último paso
     paso = Math.max(0, Math.min(N_PASOS - 1, k));
@@ -2205,6 +2243,7 @@ window.zoomSolidWorks = function (o) {
   new IntersectionObserver(function (es) { guiaEnPantalla = es.some(aMedias); },
     { threshold: 0.5 }).observe(lienzo);
   function abrirGuia(aMano) {
+    cerrarMedidaTornillo();
     terminarArrastre();
     if (guiaDesde === null) guiaDesde = performance.now();
     guia.dataset.modo = window.matchMedia && window.matchMedia("(pointer: coarse)").matches ? "tactil" : "mouse";
@@ -2440,6 +2479,50 @@ window.zoomSolidWorks = function (o) {
 
   /* ---------- el bucle: corre solo con la sección a la vista ---------- */
   let aLaVista = false, antes = 0;
+  // La lección congela el reloj, pero no cambia la intención de reproducir ni la pausa guiada.
+  const medidaTornillo = {"paso": 5, "pieza": "G2"};
+  const tarjetaTornillo = document.getElementById("vs-medida-tornillo");
+  const anuncioTornillo = document.getElementById("vs-medida-anuncio");
+  const menuVelocidadTornillo = document.getElementById("vs-vel-menu");
+  let restanteMedidaTornillo = null, medidaTornilloVista = false, instanteTornillo, leyendoTornillo = false;
+
+  function momentoTornillo(p) {
+    if (instanteTornillo !== undefined) return instanteTornillo;
+    const r = p.recs.find(function (x) { return !x.quieto && x.u.nombre === medidaTornillo.pieza; });
+    instanteTornillo = r && Number.isFinite(r.t0) && r.t0 >= 0 && r.t0 < r.t1 && r.t0 < p.dur ? r.t0 : null;
+    if (instanteTornillo === null) console.warn("Sin recorrido de armado para " + medidaTornillo.pieza);
+    return instanteTornillo;
+  }
+  function puedeMostrarTornillo(p) {
+    return paso === medidaTornillo.paso && !medidaTornilloVista && inicio && !esperando &&
+      (typeof capaVisible === "function" ? !capaVisible() : hola.hidden && guia.hidden && adios.hidden) &&
+      (typeof pausaGuiadaVisible !== "function" || !pausaGuiadaVisible()) && momentoTornillo(p) !== null;
+  }
+  function mostrarMedidaTornillo() {
+    medidaTornilloVista = true;
+    restanteMedidaTornillo = 7;
+    tarjetaTornillo.hidden = false;
+    anuncioTornillo.textContent = Array.from(tarjetaTornillo.querySelectorAll("h2, p"),
+      function (el) { return el.textContent; }).join(" ");
+  }
+  function cerrarMedidaTornillo() {
+    if (restanteMedidaTornillo === null) return;
+    restanteMedidaTornillo = null;
+    const devolverFoco = tarjetaTornillo.contains(document.activeElement);
+    tarjetaTornillo.hidden = true;
+    anuncioTornillo.textContent = "";
+    antes = 0;
+    if (devolverFoco) (document.getElementById("anim-reproducir") ||
+      document.getElementById("anim-b-sig")).focus({ preventScroll: true });
+  }
+  tarjetaTornillo.querySelector("button").addEventListener("click", cerrarMedidaTornillo);
+  tarjetaTornillo.addEventListener("pointerdown", function () { leyendoTornillo = true; });
+  tarjetaTornillo.addEventListener("scroll", function () { leyendoTornillo = true; });
+  tarjetaTornillo.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Escape") return;
+    ev.preventDefault(); ev.stopPropagation(); cerrarMedidaTornillo();
+  });
+
   function bucle(ahora) {
     requestAnimationFrame(bucle);
     if (!guia.hidden) {
@@ -2447,14 +2530,35 @@ window.zoomSolidWorks = function (o) {
       return;
     }
     const dt = Math.min(0.1, (ahora - (antes || ahora)) / 1000); antes = ahora;
+    if (restanteMedidaTornillo !== null && !reducido && !leyendoTornillo &&
+        aLaVista && !document.hidden && (!menuVelocidadTornillo || menuVelocidadTornillo.hidden) &&
+        !tarjetaTornillo.contains(document.activeElement)) {
+      restanteMedidaTornillo -= dt;
+      if (restanteMedidaTornillo <= 0) cerrarMedidaTornillo();
+    }
     if (!aLaVista || !PASOS.length) return;
     const p = PASOS[paso], limite = limiteReproduccion(p);
-    if (!arrastre && enMarcha && t < limite) { t = Math.min(limite, t + dt * VEL); aplicar(paso, t); }
+    if (reducido && puedeMostrarTornillo(p)) mostrarMedidaTornillo();
+    if (!arrastre && restanteMedidaTornillo === null && enMarcha && t < limite) {
+      const tn = Math.min(limite, t + dt * VEL);
+      const pa = typeof pausaEntre === "function" ? pausaEntre(paso, t, tn) : null;
+      const hito = !reducido && puedeMostrarTornillo(p) ? instanteTornillo : null;
+      const cruzaHito = hito !== null && t <= hito && hito <= tn && t < tn;
+      if (cruzaHito && (!pa || hito < pa.t)) {
+        t = hito;
+        mostrarMedidaTornillo();
+      } else if (pa) {
+        t = pa.t; enMarcha = false; mostrarPausa(pa);
+      } else {
+        t = tn;
+      }
+      aplicar(paso, t);
+    }
     if (!arrastre && t >= limite) enMarcha = false;
-    if (!arrastre && !manual && !reducido && !pausaUsuario) {
+    if (restanteMedidaTornillo === null && !arrastre && !manual && !reducido && !pausaUsuario) {
       while (toma < p.tomas.length && p.tomas[toma].at <= t) { volarA(p.tomas[toma], false); toma++; }
     }
-    if (vuelo && !arrastre && !pausaUsuario) {
+    if (restanteMedidaTornillo === null && vuelo && !arrastre && !pausaUsuario) {
       vuelo.s = Math.min(1, vuelo.s + dt * VEL / 0.9); const k = suave(vuelo.s);
       camara.position.lerpVectors(vuelo.p0, vuelo.p1, k); controles.target.lerpVectors(vuelo.m0, vuelo.m1, k);
       if (vuelo.s >= 1) vuelo = null;
