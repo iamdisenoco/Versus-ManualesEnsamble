@@ -2348,9 +2348,14 @@ window.zoomSolidWorks = function (o) {
       llaveA(LI, Math.max(LI.t, tIni - 2.3), { q: LI.pose.q, c: V(LI.pose.c.x, ALTO_K, LI.pose.c.z) }, 0.5);   // llega justo: sin esperar quieta en el aire
       llaveA(LI, LI.t, { q: fuera.q, c: V(fuera.c.x, ALTO_K, fuera.c.z) }, 0.8);
       const tA = LI.t;
-      llaveA(LI, LI.t, fuera, 0.6);
-      llaveA(LI, Math.max(LI.t, tIni - 0.4), E, 0.4);
-      llaveA(LI, LI.t, E, dur, vueltas); LI.pts[LI.pts.length - 1].ease = lineal;
+      // sin el salto de giro (#3078; igual que la llave D del vidrio en #3052 y la A del L en #1065): el motor «giro: g» pone la llave ya
+      // girada 2π·g al empezar el tramo, así que con un octavo de vuelta saltaba 44,6° y 37 mm de su caja en un cuadro al encajar (pasos
+      // 3 y 4). La llave entra ya girada la fracción, en el aire frente a la boca, y el tramo la devuelve de a poco (de un cuaternión
+      // al otro): termina donde terminaba y gira lo mismo
+      const E0 = { q: E.q.clone().multiply(new THREE.Quaternion().setFromAxisAngle(EJE_X, vueltas * 2 * Math.PI)), c: E.c };
+      llaveA(LI, LI.t, { q: E0.q, c: fuera.c }, 0.6);
+      llaveA(LI, Math.max(LI.t, tIni - 0.4), E0, 0.4);
+      llaveA(LI, LI.t, E, dur); LI.pts[LI.pts.length - 1].ease = lineal;
       llaveA(LI, LI.t, fuera, 0.4);
       llaveA(LI, LI.t, { q: fuera.q, c: V(fuera.c.x, ALTO_K, fuera.c.z) }, 0.4);
       ENCAJES.push({ paso: k, tornillo: pata, t0: tA, t1: LI.t, giro0: tIni, giro1: tIni + dur });
@@ -2470,7 +2475,7 @@ window.zoomSolidWorks = function (o) {
     etiquetasDelPaso(p5d, 5); P.push(p5d);
 
     // 6 · (dibujo del paso 6) la estructura se gira (el manual no dibuja el giro) y baja sobre el tablero 10, columnas arriba; los
-    //     tornillos E (8 en los soportes, 2 en las pestañas de la barra) con la llave H; y la perilla de la barra de transmisión
+    //     tornillos E (8 en los soportes, 3 en las pestañas de la barra) con la llave H; y la perilla de la barra de transmisión
     const r6 = [], frame = unidades.filter(enMarco), madre = uni("p4"), ALTO6 = 1.5, ALTO6b = 1.05;
     const Fm6 = volteado(madre), Im6 = armado(madre);
     const rM = recorrido(madre, 0.3, Im6, [{ c: Im6.c.clone().add(V(0, 0.85, 0)), q: QI, d: 1.2 }, { c: V(Fm6.c.x, ALTO6, Fm6.c.z), q: Q_V, d: 3.0 },
@@ -2484,22 +2489,77 @@ window.zoomSolidWorks = function (o) {
     const E_ = porTipo.E.filter(function (u) { return u.paso === 6; }).sort(function (a, b) { return Number(a.nombre.slice(1)) - Number(b.nombre.slice(1)); });
     const E_2 = E_.filter(function (u) { return Number(u.nombre.slice(1)) <= 4; }), E_1 = E_.filter(function (u) { const k = Number(u.nombre.slice(1)); return k >= 5 && k <= 8; });
     const E_t = E_.filter(function (u) { return Number(u.nombre.slice(1)) >= 9; }).sort(function (a, b) { return a.piv.x - b.piv.x; });   // las tres pestañas de 4, en orden
-    // patas arriba el pie queda justo encima de los soportes: la llave sale por el costado y no sube. La manija va hacia afuera de la
-    // columna (hacia −z si el tornillo queda antes de ella, hacia +z si después) y gira poco
+    // Los pies quedan sobre los soportes. Se conserva la zona bajo pie que usa la llave del paso 7.
     const cPa = caja([uni("p3a")], function (u) { return volteado(u); }), cPb = caja([uni("p3b")], function (u) { return volteado(u); });
     BAJO_PIE = function (x) { return (x > cPa.min.x - 0.08 && x < cPa.max.x + 0.08) || (x > cPb.min.x - 0.08 && x < cPb.max.x + 0.08); };
     const ZCOL = volteado(uni("p1")).c.z;
-    const afuera = function (u, F) { return V(0, 0, F.c.z < ZCOL ? -1 : 1); };
-    const lateral = function (dir) { return function (L, a, R) { llaveA(L, L.t, { q: L.pose.q, c: V(L.pose.c.x + dir.x * 0.25, L.pose.c.y, L.pose.c.z) }, R.sale * 1.2); }; };
-    const opBase = { fin: function (u) { return volteado(u); }, largo: function () { return V(0, 0, 1); }, salir: function (L, a, R) { llaveA(L, L.t, { q: L.pose.q, c: V(L.pose.c.x, ALTO6b, L.pose.c.z) }, R.sale * 1.2); } };
-    // los de los soportes: llegan, y la llave, por el lado de adentro (hacia el centro del escritorio), a ras, y bajan los últimos 2,5 cm
-    const opE2 = Object.assign({}, opBase, { entra: 0.025, llega: llegaLado(ALTO6b, V(1, 0, 0), 0.22), via: viaLado(ALTO6b, V(1, 0, 0), 0.25), largo: afuera, vueltas: 0.15, salir: lateral(V(1, 0, 0)) });
-    const opE1 = Object.assign({}, opBase, { entra: 0.025, llega: llegaLado(ALTO6b, V(-1, 0, 0), 0.22), via: viaLado(ALTO6b, V(-1, 0, 0), 0.25), largo: afuera, vueltas: 0.15, salir: lateral(V(-1, 0, 0)) });
-    // las pestañas de la barra: la manija a lo largo de la barra
-    const opEt = Object.assign({}, opBase, { llega: llegaPor(ALTO6b, 0), via: viaLlave(ALTO6b), largo: function () { return V(-1, 0, 0); }, vueltas: 0.15 });
-    let tt6 = atornillar(r6, L6, 6, E_2, tFr, opE2);
-    tt6 = atornillar(r6, L6, 6, E_1, tt6 + 0.2, Object.assign({}, opE1, { lento: false, seguido: true }));
-    tt6 = atornillar(r6, L6, 6, E_t, tt6 + 0.2, Object.assign({}, opEt, { lento: false, seguido: true }));
+    // Pasillo a 20 cm del tablero: por encima de soportes, tubo y transmisión, por debajo de los pies.
+    // Junto a cada columna, la ruta va 22 cm hacia el centro antes de cambiar de z. El último tramo se hace por el eje.
+    const PASILLO_E = 0.20, DENTRO_E = 0.22, VUELTAS_E = 0.15;
+    function opcionesE(lado) {
+      const dx = lado * DENTRO_E;
+      return {
+        fin: volteado, entra: lado ? 0.025 : ENTRA, vueltas: VUELTAS_E, lento: lado === 1,
+        // Con la punta larga, el mango real queda al lado opuesto de la dirección de la guía.
+        largo: function (u, F) { return lado ? V(0, 0, F.c.z < ZCOL ? -1 : 1) : V(-Math.cos(Math.PI * VUELTAS_E), 0, -Math.sin(Math.PI * VUELTAS_E)); },
+        llega: lado ? function (u, t, pre, R) {
+          const c = pre.c;
+          return [{ c: V(u.cPiso.x, ALTO6b, u.cPiso.z), q: pre.q, d: R.llega * 0.25 },
+            { c: V(c.x + dx, ALTO6b, c.z), q: pre.q, d: R.llega * 0.3 },
+            { c: V(c.x + dx, PASILLO_E, c.z), q: pre.q, d: R.llega * 0.2 },
+            { c: V(c.x, PASILLO_E, c.z), q: pre.q, d: R.llega * 0.15 },
+            { c: c, q: pre.q, d: R.llega * 0.1 }];
+        } : llegaPor(ALTO6b, 0),
+        via: function (L, t, af, R) {
+          const p = L.pose.c, c = af.c, q = af.q, nodos = [];
+          if (p.y !== PASILLO_E) nodos.push({ q: L.pose.q, c: V(p.x, PASILLO_E, p.z) });
+          // Para E1, cruzar desde el piso por dentro y alinearse desde detrás del agujero, no por delante de su toma.
+          if (L.t === 0) nodos.push({ q: q, c: V(c.x + dx, PASILLO_E, p.z) },
+            { q: q, c: V(c.x + dx, PASILLO_E, c.z + 0.10) }, { q: q, c: V(c.x, PASILLO_E, c.z + 0.10) });
+          else if (dx) nodos.push({ q: q, c: V(c.x + dx, PASILLO_E, c.z) });
+          nodos.push({ q: q, c: V(c.x, PASILLO_E, c.z) });
+          llaveRuta(L, t, nodos, R.viaje * 0.7);
+          L.enEje = L.t;
+          llaveA(L, L.t, af, R.viaje * 0.3);
+        },
+        salir: function (L, a, R) {
+          const p = L.pose.c, q = L.pose.q;
+          // Tras E3, el paso lateral bajo evita que la manija cruce por delante de E4 mientras E4 llega.
+          const y = lado === 1 && p.z > ZCOL && p.z < ZCOL + 0.15 ? 0.115 : PASILLO_E;
+          llaveA(L, L.t, { q: q, c: V(p.x, y, p.z) }, R.sale);
+          if (dx) llaveA(L, L.t, { q: q, c: V(p.x + dx, y, p.z) }, R.sale);
+        }
+      };
+    }
+    // En las pestañas se mete el brazo largo de la misma Allen. El mango que barre se acorta
+    // de 70 a 25 mm y queda 45 mm más arriba; la punta activa sigue el eje y entra los mismos 2 mm.
+    // La malla de H conserva su pivote corto. Se lleva la ruta de la punta larga a ese pivote
+    // en cada muestra, para no arrastrar la punta fuera del eje mientras se gira.
+    function atornillarPestanas(L, t) {
+      const puntaLarga = V(-0.025, 0, 0.070);  // desde la punta corta, según H_CORTO/H_LARGO del GLB
+      const brazoLargo = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), Math.PI / 2);
+      const inicio = { q: L.pose.q.clone().multiply(brazoLargo.clone().invert()),
+        c: L.pose.c.clone().add(puntaLarga.clone().applyQuaternion(L.pose.q)) };
+      const guia = { u: L.u, t: L.t, pose: inicio, pts: [] };
+      atornillar(r6, guia, 6, E_t, t, opcionesE(0));
+      let anterior = inicio;
+      guia.pts.forEach(function (p) {
+        const n = Math.max(1, Math.ceil(p.d * 90)), ease = p.ease || suave;
+        for (let i = 1; i <= n; i++) {
+          const s = ease(i / n), q = anterior.q.clone().slerp(p.q, s).multiply(brazoLargo);
+          const c = anterior.c.clone().lerp(p.c, s).sub(puntaLarga.clone().applyQuaternion(q));
+          L.pts.push({ c: c, q: q, d: p.d / n, ease: lineal });
+        }
+        anterior = p;
+      });
+      L.t = guia.t;
+      L.pose = L.pts[L.pts.length - 1];
+      return L.t;
+    }
+    // Los dos cambios de zona esperan la retirada de H, dejando tiempo al vuelo de cámara antes de la colocación.
+    let tt6 = atornillar(r6, L6, 6, E_2, tFr, opcionesE(1));
+    tt6 = atornillar(r6, L6, 6, E_1, tt6 + 0.2, opcionesE(-1));
+    tt6 = atornillarPestanas(L6, tt6 + 0.2);
     // 6.3 (#3012): «apriete los cuatro tornillos del tubo de la estructura»: los S, que patas arriba quedan encima de la barra
     const tS6 = tt6 + 0.1;
     ["S3", "S4", "S2", "S1"].map(uni).sort(function (a, b) { return b.piv.x - a.piv.x; }).forEach(function (u, i) {
@@ -2533,8 +2593,9 @@ window.zoomSolidWorks = function (o) {
     // el paso sigue 2 s después de la perilla para que la cámara vuelva a la vista del escritorio (antes el paso terminaba en la lupa)
     recK.way.push({ q: FK.q, c: FK.c.clone(), t: tFin6 + 2.0, giro: 0, ease: lineal }); recK.t1 = tFin6 + 2.0;
     const g6 = ENCAJES.filter(function (e) { return e.paso === 6; });
+    const tE6 = tFr - 0.2;
     SUBPASOS[6] = [{ t0: 0, n: "6.1", corto: "Estructura sobre el tablero", txt: "Pon la estructura sobre el tablero <span class='pz pz2'>10</span>, con las columnas hacia arriba." },
-      { t0: tFr - 0.2, n: "6.2", corto: "Tornillos <span class='pz'>E</span>", txt: "Fija los soportes <span class='pz'>6</span> y las pestañas de la barra <span class='pz'>4</span> al tablero con los tornillos <span class='pz'>E</span> (M6×12), apretados con la llave <span class='pz'>H</span>." },
+      { t0: tE6, n: "6.2", corto: "Tornillos <span class='pz'>E</span>", txt: "Fija los soportes <span class='pz'>6</span> y las pestañas de la barra <span class='pz'>4</span> al tablero con los tornillos <span class='pz'>E</span> (M6×12), apretados con la llave <span class='pz'>H</span>." },
       { t0: tS6 - 0.1, n: "6.3", corto: "Aprieta la barra <span class='pz'>4</span>", txt: "Con los orificios de la estructura y del tablero alineados y fijos, aprieta los cuatro tornillos de la barra <span class='pz'>4</span> con la llave <span class='pz'>H</span>." },
       { t0: tK6 - 0.5, n: "6.4", corto: "Aprieta la perilla", pausa: tK6 + GIRO_K + 0.3, txt: "Aprieta la perilla de la barra de transmisión, girándola como indica la flecha." }];
     const Es6 = E_2.concat(E_1, E_t);
@@ -2545,9 +2606,16 @@ window.zoomSolidWorks = function (o) {
         // de cerca mientras baja: los agujeros del tablero quedan debajo de los de los soportes y las pestañas (#3012)
         { at: 0.3 + 1.2 + 2.6, mira: V(0.5, 0.05, Z_T + 0.02), dir: V(-0.55, 0.9, 0.75), r: 0.34 },
         ].concat(Es6.map(function (u, i) {
-          // una toma por E, desde arriba (Jon, 22-nov, obs. 5 del vidrio: «el primer tornillo no se ve cuando se atornilla»)
+          // El vuelo dura 0,9 s. En 6.2 la primera toma ya terminó de llegar; las demás anticipan la bajada de cada E.
           const c = bocaEn(u, volteado(u));
-          return { at: g6[i].t0 - 0.5, mira: V(c.x, 0.035, c.z), dir: V(0.15, 1, 0.45), r: 0.16 };
+          const rec = r6.find(function (r) { return r.u === u; });
+          const bajada = rec.way.find(function (p) { return p.c.y <= PASILLO_E && Math.hypot(p.c.x - c.x, p.c.z - c.z) < 0.06; });
+          const at = i === 0 ? tE6 - 0.95 : Math.max(g6[i - 1].giro1, bajada.t - 0.95);
+          // Mirar la corona desde el lado contrario al barrido del mango. La primera toma incluye
+          // el agujero y el encuentro del soporte con el marco, también en el lienzo estrecho.
+          const dir = i < 4 ? V(0.32, 1, -0.32) : i < 8 ? V(-0.32, 1, 0.32) : V(-0.42, 1, -0.24);
+          const mira = i === 0 ? V(c.x + 0.072, c.y + 0.06, c.z + 0.066) : V(c.x, c.y + 0.06, c.z);
+          return { at: at, mira: mira, dir: dir, r: i === 0 ? 0.19 : 0.16 };
         })).concat([
         { at: tS6 + 0.2, mira: bocaEn(uni("S4"), volteado(uni("S4"))).add(bocaEn(uni("S3"), volteado(uni("S3")))).multiplyScalar(0.5), dir: V(0.3, 0.8, 1), r: 0.14 },
         { at: g6[13].t0 - 0.6, mira: bocaEn(uni("S2"), volteado(uni("S2"))).add(bocaEn(uni("S1"), volteado(uni("S1")))).multiplyScalar(0.5), dir: V(-0.3, 0.8, 1), r: 0.14 },
@@ -2587,9 +2655,10 @@ window.zoomSolidWorks = function (o) {
 
     // 8 · (diagrama de conexión del paso 8: el escritorio sigue patas arriba) los 3 amarres J pegados en el tablero a lo largo del
     //     camino del cable del motor; el cable del motor, de la columna 1 al control; y el adaptador 8, que entra en el control por
-    //     la cara de atrás. El escritorio no se voltea: el manual no lo hace
+    //     la cara de atrás, después de voltear el escritorio.
     const r8 = [], ALTO8 = 1.05;
-    { const u9 = uni("p9"), F = volteado(u9), r = recorrido(u9, 0, F, [{ c: F.c.clone(), q: F.q, d: 0.05 }]); r.quieto = true; r8.push(r); }
+    // 9 ya está puesto por poseInicial; su recorrido comienza en el vuelco,
+    // igual que el del tablero. No debe conservar una marca de quieto en el giro.
     let t8 = 0.3;
     porTipo.J.forEach(function (u, i) {
       const F = volteado(u);
