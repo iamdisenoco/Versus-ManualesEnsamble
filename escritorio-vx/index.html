@@ -570,6 +570,18 @@ dialog.lupa::backdrop { background: rgba(0, 0, 0, 0.6); }
 .eti-anim .m { font-family: var(--mono); color: var(--eti-texto); font-size: 0.7rem; margin-left: 5px; }
 @media (max-width: 640px) { .eti-anim { font-size: 0.72rem; padding: 1px 5px; } .eti-anim .m { display: none; } }
 </style>
+<style>
+#v40-cuidados:not([open]) { display: none; }
+#v40-cuidados[open] { display: block; position: fixed; top: 50%; left: 50%; right: auto; bottom: auto;
+  transform: translate(-50%, -50%); z-index: 21; box-sizing: border-box; width: calc(100% - 32px); max-width: 440px;
+  max-height: calc(100% - 32px); margin: 0; overflow: auto; overscroll-behavior: contain;
+  overflow-wrap: break-word; overflow-wrap: anywhere; }
+#v40-cuidados-fondo { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 20; background: rgba(5, 6, 8, 0.55); }
+#v40-cuidados-fondo[hidden] { display: none; }
+#v40-cuidados::backdrop { background: rgba(5, 6, 8, 0.55); }
+#v40-cuidados ul { margin: 0 0 18px; padding-left: 1.25em; font-size: 1rem; line-height: 1.45; color: #e6edf5; }
+#v40-cuidados li + li { margin-top: 6px; }
+</style>
 </head>
 <body class="solo-armado">
 <main class="envoltura">
@@ -781,6 +793,12 @@ body { font-synthesis: none; }
             
             <div class="v40-botones"><button type="button" class="v40-boton v40-fuerte" id="v40-empezar">Empezar</button></div></div>
         </div>
+        <div class="v40-tarjeta" id="v40-cuidados-fondo" aria-hidden="true" hidden></div>
+        <dialog class="v40-caja" id="v40-cuidados" role="dialog" aria-modal="true" aria-labelledby="v40-cuidados-t">
+          <h2 id="v40-cuidados-t" tabindex="-1">Mantenimiento y cuidado</h2>
+          <ul><li>Mantén el escritorio en un lugar ventilado y seco, lejos del fuego y de fuentes de calor. Evita la exposición prolongada al sol directo.</li><li>Límpialo con un paño ligeramente húmedo. No uses agua directa, agua jabonosa, detergentes ni solventes.</li><li>Para moverlo, levanta el escritorio completo sujetándolo por los paneles laterales de acero, no por los bordes.</li><li>Revisa y reaprieta los tornillos cada 6 meses, como recomienda el manual. Si notas una anomalía, haz que la revisen y la reparen a tiempo.</li><li>Evita golpes al mecanismo.</li></ul>
+          <button type="button" class="v40-boton v40-fuerte" id="v40-cuidados-sig">Siguiente</button>
+        </dialog>
         <div class="v40-tarjeta" id="v40-fin" role="dialog" aria-modal="true" aria-labelledby="v40-fin-t" aria-describedby="v40-fin-d" hidden>
           <div class="v40-caja"><div class="v40-logo"><svg role="img" aria-label="Versus" focusable="false" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 268 196" xml:space="preserve"><g>	<polygon fill="#FFFFFF" points="94.6,1 213.7,1 181.3,58.7 169.2,39.8 180,20.7 130.6,20.7 168.7,81.5 131.6,147.8 42,1 65.9,1   130.9,106 145.1,81.3  "></polygon>	<g>		<path fill="#FFFFFF" d="M45,155l-18.7,38c-0.3,0.6-0.7,1.1-1.3,1.4c-0.6,0.4-1.2,0.5-1.9,0.5c-0.7,0-1.3-0.2-1.9-0.5   c-0.6-0.4-1-0.8-1.3-1.4L1.3,155h8l13.9,28.4L37,155H45z"></path>		<path fill="#FFFFFF" d="M84.7,194.4H58.9c-1,0-2.1-0.2-3.2-0.5c-1.2-0.3-2.3-0.9-3.3-1.7c-1-0.8-1.8-1.8-2.5-3.1   c-0.7-1.3-1-2.8-1-4.7v-25.8c0-0.5,0.1-1,0.3-1.4c0.2-0.4,0.4-0.8,0.8-1.2c0.3-0.3,0.7-0.6,1.1-0.8c0.4-0.2,0.9-0.3,1.4-0.3h32.2   v7.1H56v22.2c0,0.9,0.2,1.6,0.7,2.1c0.5,0.5,1.2,0.7,2.2,0.7h25.7V194.4z M81.5,178.3H58.9v-7.2h22.6V178.3z"></path>		<path fill="#FFFFFF" d="M130.9,168.3c0,1.6-0.2,3.1-0.6,4.4c-0.4,1.3-0.9,2.4-1.6,3.4c-0.7,1-1.5,1.8-2.4,2.5   c-0.9,0.7-1.8,1.3-2.8,1.7c-1,0.4-2,0.8-3,1c-1,0.2-1.9,0.3-2.8,0.3l14.9,12.9h-11l-14.9-12.9h-5.1v-7.1h16.2   c0.9-0.1,1.7-0.3,2.5-0.6c0.7-0.3,1.4-0.7,1.9-1.2c0.5-0.5,1-1.1,1.3-1.9c0.3-0.7,0.4-1.6,0.4-2.5v-4.5c0-0.4-0.1-0.7-0.2-0.9   c-0.1-0.2-0.2-0.4-0.4-0.5c-0.2-0.1-0.3-0.2-0.5-0.2c-0.2,0-0.3,0-0.5,0H98.7v32.3h-7.1v-35.8c0-0.5,0.1-1,0.3-1.4   c0.2-0.4,0.4-0.8,0.8-1.2c0.3-0.3,0.7-0.6,1.1-0.8c0.4-0.2,0.9-0.3,1.4-0.3h27.1c1.6,0,2.9,0.3,4,0.9s2,1.3,2.7,2.2   c0.7,0.9,1.2,1.8,1.5,2.8c0.3,1,0.5,2,0.5,2.8V168.3z"></path>		<path fill="#FFFFFF" d="M176,182.8c0,1.4-0.2,2.7-0.5,3.8s-0.8,2.1-1.4,3c-0.6,0.9-1.3,1.6-2.1,2.2c-0.8,0.6-1.6,1.1-2.4,1.5   c-0.8,0.4-1.7,0.7-2.6,0.9c-0.9,0.2-1.7,0.3-2.5,0.3h-27.6v-7.1h27.6c1.4,0,2.4-0.4,3.2-1.2c0.8-0.8,1.1-1.9,1.1-3.2   c0-0.7-0.1-1.3-0.3-1.8c-0.2-0.5-0.5-1-0.9-1.4c-0.4-0.4-0.8-0.7-1.4-0.9c-0.5-0.2-1.1-0.3-1.8-0.3h-16.4c-1.2,0-2.4-0.2-3.7-0.6   c-1.3-0.4-2.6-1.1-3.7-2c-1.1-0.9-2.1-2.1-2.9-3.6c-0.8-1.5-1.1-3.3-1.1-5.4s0.4-4,1.1-5.4c0.8-1.5,1.7-2.7,2.9-3.6   c1.1-0.9,2.4-1.6,3.7-2c1.3-0.4,2.6-0.6,3.7-0.6h24.3v7.1h-24.3c-1.4,0-2.4,0.4-3.2,1.2c-0.8,0.8-1.1,1.9-1.1,3.3   c0,1.4,0.4,2.5,1.1,3.3c0.8,0.8,1.8,1.2,3.2,1.2h16.4h0.1c0.8,0,1.6,0.1,2.4,0.3c0.9,0.2,1.7,0.5,2.6,0.9c0.9,0.4,1.7,0.9,2.4,1.5   c0.8,0.6,1.5,1.4,2,2.2c0.6,0.9,1.1,1.9,1.4,3C175.8,180.2,176,181.4,176,182.8z"></path>		<path fill="#FFFFFF" d="M220.5,190.8c0,0.5-0.1,1-0.3,1.4c-0.2,0.4-0.4,0.8-0.8,1.1c-0.3,0.3-0.7,0.6-1.2,0.8   c-0.4,0.2-0.9,0.3-1.4,0.3h-16.1c-1.5,0-3.1-0.2-4.6-0.5c-1.6-0.3-3.1-0.8-4.5-1.5c-1.5-0.7-2.8-1.6-4.1-2.6   c-1.3-1.1-2.4-2.3-3.4-3.8c-1-1.5-1.7-3.1-2.3-5c-0.5-1.9-0.8-4-0.8-6.3V155h7.1v19.7c0,2,0.3,3.7,0.8,5.1   c0.6,1.4,1.3,2.6,2.1,3.5c0.9,0.9,1.8,1.7,2.8,2.2c1,0.5,2,0.9,2.9,1.2c0.9,0.3,1.7,0.4,2.4,0.5c0.7,0.1,1.2,0.1,1.4,0.1h12.6V155   h7.1V190.8z"></path>		<path fill="#FFFFFF" d="M266.7,182.8c0,1.4-0.2,2.7-0.5,3.8s-0.8,2.1-1.4,3c-0.6,0.9-1.3,1.6-2.1,2.2c-0.8,0.6-1.6,1.1-2.4,1.5   c-0.8,0.4-1.7,0.7-2.6,0.9c-0.9,0.2-1.7,0.3-2.5,0.3h-27.6v-7.1h27.6c1.4,0,2.4-0.4,3.2-1.2c0.8-0.8,1.1-1.9,1.1-3.2   c0-0.7-0.1-1.3-0.3-1.8c-0.2-0.5-0.5-1-0.9-1.4c-0.4-0.4-0.8-0.7-1.4-0.9c-0.5-0.2-1.1-0.3-1.8-0.3h-16.4c-1.2,0-2.4-0.2-3.7-0.6   c-1.3-0.4-2.6-1.1-3.7-2c-1.1-0.9-2.1-2.1-2.9-3.6c-0.8-1.5-1.1-3.3-1.1-5.4s0.4-4,1.1-5.4c0.8-1.5,1.7-2.7,2.9-3.6   c1.1-0.9,2.4-1.6,3.7-2c1.3-0.4,2.6-0.6,3.7-0.6h24.3v7.1h-24.3c-1.4,0-2.4,0.4-3.2,1.2c-0.8,0.8-1.1,1.9-1.1,3.3   c0,1.4,0.4,2.5,1.1,3.3c0.8,0.8,1.8,1.2,3.2,1.2h16.4h0.1c0.8,0,1.6,0.1,2.4,0.3c0.9,0.2,1.7,0.5,2.6,0.9c0.9,0.4,1.7,0.9,2.4,1.5   c0.8,0.6,1.5,1.4,2,2.2c0.6,0.9,1.1,1.9,1.4,3C266.5,180.2,266.7,181.4,266.7,182.8z"></path>	</g></g></svg></div><h2 id="v40-fin-t">¡Felicitaciones!</h2>
             <p id="v40-fin-d">Ya tienes tu escritorio VX armado. Si te queda alguna duda, escríbenos o vuelve a ver cualquier paso del manual.</p>
@@ -1058,11 +1076,62 @@ window.zoomSolidWorks = function (o) {
     if (el.hidden) return; el.hidden = true;
     if (devolver && focoAntes && focoAntes.focus && document.contains(focoAntes)) focoAntes.focus({ preventScroll: true });
   }
+  const cuidados = document.getElementById("v40-cuidados");
+  const fondoCuidados = document.getElementById("v40-cuidados-fondo");
+  const tituloCuidados = document.getElementById("v40-cuidados-t");
+  const siguienteCuidados = document.getElementById("v40-cuidados-sig");
+  let modalCuidados = false, focoCuidados = null;
+  function abrirCuidados() {
+    focoCuidados = document.activeElement;
+    if (typeof cuidados.showModal === "function" && typeof cuidados.close === "function") {
+      try { cuidados.showModal(); modalCuidados = cuidados.hasAttribute("open"); } catch (e) { /* respaldo para WebView */ }
+    }
+    if (!modalCuidados) {
+      fondoCuidados.hidden = false;
+      cuidados.setAttribute("open", "");
+    }
+    tituloCuidados.focus({ preventScroll: true });
+    cuidados.scrollTop = 0;
+  }
+  function cerrarCuidados(devolverFoco) {
+    if (!cuidados.hasAttribute("open")) return;
+    if (modalCuidados) cuidados.close();
+    else { cuidados.removeAttribute("open"); fondoCuidados.hidden = true; }
+    modalCuidados = false;
+    if (devolverFoco) {
+      const previo = focoCuidados;
+      const volver = previo && previo !== document.body && !previo.disabled && document.contains(previo) ? previo : bBAnt;
+      volver.focus({ preventScroll: true });
+    }
+    focoCuidados = null;
+  }
+  siguienteCuidados.addEventListener("click", function () {
+    if (!cuidados.hasAttribute("open")) return;
+    cerrarCuidados(true);
+    mostrarTarjeta(adios);
+  });
+  cuidados.addEventListener("cancel", function (ev) { ev.preventDefault(); });
+  document.addEventListener("focusin", function (ev) {
+    if (!fondoCuidados.hidden && !cuidados.contains(ev.target)) siguienteCuidados.focus();
+  });
+  window.addEventListener("keydown", function (ev) {
+    const leyendo = cuidados.hasAttribute("open"), finVisible = adios && !adios.hidden;
+    if (!leyendo && !finVisible) return;
+    if (ev.key === "ArrowLeft" || ev.key === "ArrowRight" || (leyendo && ev.key === "Escape")) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+    } else if (ev.key === "Tab") {
+      if (leyendo) { ev.preventDefault(); siguienteCuidados.focus(); return; }
+      const controlesFin = adios.querySelectorAll("a[href], button"), ultimo = controlesFin.length - 1;
+      if (document.activeElement === controlesFin[ev.shiftKey ? 0 : ultimo]) {
+        ev.preventDefault(); controlesFin[ev.shiftKey ? ultimo : 0].focus();
+      }
+    }
+  }, true);
   function tarjetas() {
     hola = document.getElementById("v40-hola"); adios = document.getElementById("v40-fin");
     const empezar = function () { ocultarTarjeta(hola, false); abrirGuia(true); };
     document.getElementById("v40-empezar").addEventListener("click", empezar);
-    document.getElementById("v40-otra-vez").addEventListener("click", function () { ocultarTarjeta(adios, false); irParada(0); });
+    document.getElementById("v40-otra-vez").addEventListener("click", function () { ocultarTarjeta(adios, false); irParada(0); bBSig.focus({ preventScroll: true }); });
     document.getElementById("v40-cerrar").addEventListener("click", function () { ocultarTarjeta(adios, true); });
     [hola, adios].forEach(function (el) {
       el.addEventListener("keydown", function (ev) {
@@ -1090,8 +1159,8 @@ window.zoomSolidWorks = function (o) {
     const fin = paso === PASOS.length - 1 && t >= PASOS[paso].dur - 1e-6;
     if (fin && celebra === null) celebra = ahora || performance.now();
     if (!fin) celebra = null;
-    if (celebra !== null && fin2 === null && ((ahora || performance.now()) - celebra) / 1000 > (reducido ? 0.2 : CELEBRA_S + 0.2)) { fin2 = true; mostrarTarjeta(adios); }
-    if (celebra === null) { if (fin2) ocultarTarjeta(adios, false); fin2 = null; }
+    if (celebra !== null && fin2 === null && ((ahora || performance.now()) - celebra) / 1000 > (reducido ? 0.2 : CELEBRA_S + 0.2)) { fin2 = true; abrirCuidados(); }
+    if (celebra === null) { if (fin2) { cerrarCuidados(false); ocultarTarjeta(adios, false); } fin2 = null; }
     const col = piso.material.color;
     if (celebra === null) col.set(NEON_CELESTE).multiplyScalar(0.75);
     else {
@@ -1987,7 +2056,8 @@ window.zoomSolidWorks = function (o) {
     const Aizq = porTipo.A.filter(function (u) { return u.grupo === "izq"; }), Ader = porTipo.A.filter(function (u) { return u.grupo === "der"; });
     const manijaPie = function (pie) { return function (u, F) { const c = enPata(pie).c; return V(0, 0, F.c.z > c.z ? 1 : -1); }; };
     const L1 = nuevaLlave("L");
-    let tt1 = atornillar(r1, L1, 1, Aizq, tPie2 + 3.3, opDesdeArriba(ALTO1, enPata, manijaPie(p3b)));
+    const tA1 = tPie2 + 3.3;
+    let tt1 = atornillar(r1, L1, 1, Aizq, tA1, opDesdeArriba(ALTO1, enPata, manijaPie(p3b)));
     const tPie1 = tt1 + 0.2;
     r1.push(llevar(p3a, tPie1, enPiso(p3a), enPata(p3a), 0.95, [0.6, 1.4, 0.9]));
     tt1 = atornillar(r1, L1, 1, Ader, tPie1 + 3.3, Object.assign(opDesdeArriba(ALTO1, enPata, manijaPie(p3a)), { lento: false }));
@@ -1995,15 +2065,69 @@ window.zoomSolidWorks = function (o) {
     r1.unshift(recLlave(L1));
     const g1 = ENCAJES.filter(function (e) { return e.paso === 1; });
     const ci = enPata(p3b).c, cd = enPata(p3a).c;
+    const cercaA = { mira: V(ci.x, ci.y + 0.02, ci.z), dir: V(0.45, 1, 0.65), r: 0.16 };
     const p1d = {
       recs: r1,
       tomas: [{ at: 0, mira: V(0, 0.3, -0.3), dir: V(0.25, 0.6, 1), r: 1.1 },
         { at: tPie2 - 0.3, mira: V(ci.x, ci.y - 0.05, ci.z), dir: V(0.55, 0.85, 0.75), r: 0.42 },
-        { at: g1[0].t0 - 0.4, mira: V(ci.x, ci.y + 0.02, ci.z), dir: V(0.45, 1, 0.65), r: 0.16 },
+        cercaA,
         { at: g1[0].t1 + 0.1, mira: V(ci.x, ci.y, ci.z), dir: V(0.55, 0.85, 0.75), r: 0.36 },
         { at: tPie1 - 0.3, mira: V(cd.x, cd.y - 0.05, cd.z), dir: V(-0.5, 0.85, 0.75), r: 0.42 },
         { at: L1.t - 1.2, mira: V(0, 0.35, OFF_M.z), dir: V(0.3, 0.55, 1), r: 0.95 }]
     };
+    // Un solo reloj para el paso 1: a partir del primer A se acortan viajes y esperas, no los giros.
+    const factorA = 0.65, rampaA = 0.10, cruceroA = (factorA - rampaA) / (1 - rampaA);
+    const marcasA = [tA1], ritmoA = [tA1];
+    g1.forEach(function (e) { marcasA.push(e.giro0, e.giro1); });
+    marcasA.push(L1.t);
+    for (let i = 1; i < marcasA.length; i++) {
+      ritmoA.push(ritmoA[i - 1] + (marcasA[i] - marcasA[i - 1]) * (i % 2 ? factorA : 1));
+    }
+    // Integra una rampa suave en cada extremo: el reloj entra y sale a 1×, sin salto al cruzar el giro de otro A.
+    const curvaA = function (s) {
+      const x = Math.min(s, 1 - s), u = Math.min(x / rampaA, 1);
+      const y = cruceroA * x + (1 - cruceroA) * rampaA * (u - u * u * u * (1 - u / 2));
+      return (s <= 0.5 ? y : factorA - y) / factorA;
+    };
+    const inversaA = function (s) {
+      if (s <= 0 || s >= 1) return s;
+      let a = 0, b = 1;
+      for (let i = 0; i < 36; i++) {
+        const m = (a + b) / 2;
+        if (curvaA(m) < s) a = m; else b = m;
+      }
+      return (a + b) / 2;
+    };
+    const convertirA = function (tt, inverso) {
+      if (tt <= tA1) return tt;
+      const de = inverso ? ritmoA : marcasA, a = inverso ? marcasA : ritmoA;
+      const j = de.findIndex(function (x) { return tt <= x; });
+      if (j < 0) return tt + a[a.length - 1] - de[de.length - 1];
+      const s = (tt - de[j - 1]) / (de[j] - de[j - 1]);
+      return a[j - 1] + (a[j] - a[j - 1]) * (j % 2 ? (inverso ? inversaA(s) : curvaA(s)) : s);
+    };
+    const nuevoTiempoA = function (tt) { return convertirA(tt, false); };
+    r1.forEach(function (r) {
+      r.t0 = nuevoTiempoA(r.t0); r.t1 = nuevoTiempoA(r.t1);
+      for (let i = r.way.length - 1; i >= 0; i--) {
+        const w = r.way[i], original = w.t, destino = nuevoTiempoA(original);
+        // Evalúa la curva original a su tiempo exacto para conservar la pose también entre puntos.
+        if (i > 0 && original > tA1) {
+          const previo = r.way[i - 1].t, inicio = nuevoTiempoA(previo), ease = w.ease;
+          w.ease = function (s) {
+            if (s === 0 || s === 1) return ease(s);
+            const tt = convertirA(inicio + s * (destino - inicio), true);
+            return ease((tt - previo) / (original - previo));
+          };
+        }
+        w.t = destino;
+      }
+    });
+    g1.forEach(function (e) {
+      e.t0 = nuevoTiempoA(e.t0); e.t1 = nuevoTiempoA(e.t1);
+      e.giro0 = nuevoTiempoA(e.giro0); e.giro1 = nuevoTiempoA(e.giro1);
+    });
+    p1d.tomas.forEach(function (toma) { toma.at = toma === cercaA ? g1[0].t0 - 0.4 : nuevoTiempoA(toma.at); });
     etiquetasDelPaso(p1d, 1); P.push(p1d);
 
     // 2 · el travesaño 4 en el piso: se afloja con L el tornillo de arriba y se estira (flechas ← →)
@@ -2062,51 +2186,53 @@ window.zoomSolidWorks = function (o) {
     const L3 = nuevaLlave("L");
     const E_ = porTipo.E, D_ = porTipo.D;
     let tt3 = atornillar(r3, L3, 3, E_, tE, opDesdeArriba(1.0, enMarco, function () { return V(0, 0, 1); }));
-    tt3 = atornillar(r3, L3, 3, D_, tt3 + 0.2, opDeLado(1.0, enMarco, function () { return V(0, 1, 0); }, 0.12));
+    // D entra por la boca lateral de cada extremo de 4. Un octavo de
+    // vuelta hacia abajo deja libre el par de E que ya quedó instalado arriba.
+    const opD3 = Object.assign(opDeLado(1.0, enMarco, function () { return V(0, -1, 0); }, 0.12), { vueltas: 0.125 });
+    tt3 = atornillar(r3, L3, 3, D_, tt3 + 0.2, opD3);
     llaveAlPiso(L3, tt3, 1.0);
     r3.unshift(recLlave(L3));
     const g3 = ENCAJES.filter(function (e) { return e.paso === 3; });
-    const bE1 = bocaEn(E_[0], enMarco(E_[0])), bD1 = bocaEn(D_[0], enMarco(D_[0])), bD2 = bocaEn(D_[1], enMarco(D_[1]));
+    const centroE = function (i) { return bocaEn(E_[i], enMarco(E_[i])).lerp(bocaEn(E_[i + 1], enMarco(E_[i + 1])), 0.5); };
+    const bD1 = bocaEn(D_[0], enMarco(D_[0])), bD2 = bocaEn(D_[1], enMarco(D_[1]));
     const marcoC = V(0, 0.4, OFF_M.z);
     const p3d = {
       recs: r3,
       tomas: [{ at: 0, mira: marcoC, dir: V(0.3, 0.55, 1), r: 1.0 },
         { at: tCuatro + 1.0, mira: V(0, 0.65, OFF_M.z), dir: V(0.25, 0.7, 1), r: 0.85 },
-        { at: g3[0].t0 - 0.5, mira: bE1, dir: V(0.4, 1, 0.7), r: 0.15 },
-        { at: g3[0].t1 + 0.1, mira: V(0, 0.65, OFF_M.z), dir: V(0.25, 0.75, 1), r: 0.8 },
-        { at: g3[4].t0 - 0.5, mira: bD1, dir: V(-0.9, 0.4, 0.6), r: 0.16 },
-        { at: g3[5].t0 - 0.5, mira: bD2, dir: V(0.9, 0.4, 0.6), r: 0.16 },
+        { at: g3[0].t0 - 0.5, mira: centroE(0), dir: V(0.15, 1, 0.65), r: 0.15 },
+        { at: g3[2].t0 - 0.5, mira: centroE(2), dir: V(0.15, 1, 0.65), r: 0.15 },
+        { at: g3[4].t0 - 1.0, mira: bD1, dir: V(0.25, 0.5, -1), r: 0.16 },
+        { at: g3[5].t0 - 0.9, mira: bD2, dir: V(-0.25, 0.5, -1), r: 0.16 },
         { at: L3.t - 1.0, mira: marcoC, dir: V(0.3, 0.55, 1), r: 0.95 }]
     };
     etiquetasDelPaso(p3d, 3); P.push(p3d);
 
-    // 4 · 8 entra en el pilar del motor (desde adentro, hacia +x); K en la cabeza del pilar gira suave mientras entra
+    // 4 · los pilares ya están en la posición más baja del GLB; 8 entra desde adentro y K ajusta desde afuera de 1
     const r4 = [], p8 = uni("p8"), K = uni("K");
     const F8 = enMarco(p8), pre8 = { q: QI, c: F8.c.clone().add(V(-0.12, 0, 0)) };
-    r4.push(recorrido(p8, 0.3, enPiso(p8), [{ c: V(p8.cPiso.x, 1.0, p8.cPiso.z), q: QI, d: 0.8 }, { c: V(pre8.c.x, 1.0, pre8.c.z), q: QI, d: 1.4 },
-      { c: pre8.c, q: QI, d: 1.0 }]));
-    const tEntra8 = 0.3 + 3.2 + 0.4, DUR8 = 2.6;
-    r4[0].way.push({ q: QI, c: F8.c.clone(), t: tEntra8 + DUR8, giro: 0, ease: lineal }); r4[0].t1 = tEntra8 + DUR8;
-    r4[0].way.splice(r4[0].way.length - 1, 0, { q: QI, c: pre8.c.clone(), t: tEntra8, giro: 0, ease: suave });
-    // K: el brazo corto hacia abajo, su punta en la cabeza del pilar 1 (eje de la columna, x 84,85 · y 23,9 del STL); el
-    // brazo largo hacia adelante
-    const cabezaPilar = V(0.598, 0.6966 + 0.001, -0.01).add(OFF_M);
-    const qK = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 0, 1), V(1, 0, 0), V(0, 1, 0)));
+    const sale8 = 1.1, tEntra8 = sale8 + 3.6, DUR8 = 2.6;
+    r4.push(recorrido(p8, sale8, enPiso(p8), [{ c: V(p8.cPiso.x, 1.0, p8.cPiso.z), q: QI, d: 0.8 }, { c: V(pre8.c.x, 1.0, pre8.c.z), q: QI, d: 1.4 },
+      { c: pre8.c, q: QI, d: 1.0 }, { c: pre8.c, q: QI, d: 0.4 }, { c: F8.c, q: QI, d: DUR8, ease: lineal }]));
+    // K engancha en la boca exterior medida en 1 (x 620,45 mm en su aro); su brazo corto queda coaxial con 8.
+    const bocaK = V(0.62045 - 0.001, F8.c.y, F8.c.z), fueraK = bocaK.clone().add(V(0.05, 0, 0));
+    const qK = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 0, 1), V(0, -1, 0), V(1, 0, 0)));
+    const qKFin = qK.clone().multiply(new THREE.Quaternion().setFromAxisAngle(K.eje, -Math.PI / 4));
     const LK = nuevaLlave("K");
-    llaveA(LK, 0.6, { q: LK.pose.q, c: V(LK.pose.c.x, 1.1, LK.pose.c.z) }, 0.7);
-    llaveA(LK, LK.t, { q: qK, c: cabezaPilar.clone().add(V(0, 0.35, 0)) }, 1.3);
+    llaveA(LK, sale8 + 0.2, { q: LK.pose.q, c: V(LK.pose.c.x, 1.1, LK.pose.c.z) }, 0.7);
+    llaveA(LK, LK.t, { q: qK, c: V(fueraK.x, 1.1, fueraK.z) }, 1.4);
+    llaveA(LK, LK.t, { q: qK, c: fueraK }, 0.7);
     const tK = LK.t;
-    llaveA(LK, Math.max(LK.t, tEntra8 - 0.6), { q: qK, c: cabezaPilar.clone() }, 0.6);
-    llaveA(LK, tEntra8, { q: qK, c: cabezaPilar.clone() }, DUR8, 0.125); LK.pts[LK.pts.length - 1].ease = lineal;
-    llaveA(LK, LK.t, { q: qK, c: cabezaPilar.clone().add(V(0, 0.3, 0)) }, 0.7);
+    llaveA(LK, Math.max(LK.t, tEntra8 - 0.6), { q: qK, c: bocaK }, 0.6);
+    llaveA(LK, tEntra8, { q: qKFin, c: bocaK }, DUR8);
+    llaveA(LK, LK.t, { q: qKFin, c: fueraK }, 0.7);
     ENCAJES.push({ paso: 4, tornillo: "p1", t0: tK, t1: LK.t, giro0: tEntra8, giro1: tEntra8 + DUR8 });
     llaveAlPiso(LK, LK.t, 1.1);
     r4.unshift(recLlave(LK));
-    const c8 = F8.c;
     const p4d = {
       recs: r4,
-      tomas: [{ at: 0, mira: V(0.3, 0.6, OFF_M.z), dir: V(0.3, 0.55, 1), r: 0.6 },
-        { at: tEntra8 - 1.2, mira: V(c8.x + 0.04, c8.y + 0.01, c8.z), dir: V(-0.25, 0.55, 1), r: 0.17 },
+      tomas: [{ at: 0, mira: marcoC, dir: V(-0.28, 0.55, 1), r: 0.8 },
+        { at: tEntra8 - 1.2, mira: V(F8.c.x - 0.022, F8.c.y + 0.025, F8.c.z), dir: V(-0.18, 0.45, 1), r: 0.22 },
         { at: tEntra8 + DUR8 + 0.6, mira: V(0.3, 0.6, OFF_M.z), dir: V(0.3, 0.6, 1), r: 0.55 }]
     };
     SUBPASOS[4] = [{ t0: 0, n: "4", corto: "La barra de transmisión <span class='pz'>8</span>", txt: "Baje ambos pilares hasta la posición más baja, inserte la barra de transmisión <span class='pz'>8</span> en el pilar del lado con el motor. Si no encaja, puede usar la llave S6 para ajustar ligeramente el pilar, tal como se muestra en la figura." }]   // la nota del manual, tal cual;
@@ -2370,36 +2496,55 @@ window.zoomSolidWorks = function (o) {
     llaveAlPiso(L8, tG8, 0.5);
     r8.unshift(recLlave(L8));
     const g8 = ENCAJES.filter(function (e) { return e.paso === 8; });
-    const bB1 = bocaEn(Bs[0], volteado(Bs[0])), bF1 = bocaEn(porTipo.F[0], volteado(porTipo.F[0])), cI1 = volteado(porTipo.I[0]).c;
-    const iF = g8.findIndex(function (e) { return e.tornillo === porTipo.F[0].nombre; }), iG = g8.findIndex(function (e) { return e.tornillo === Gesc[0].nombre; });
+    const encaje8 = function (u) { return g8.find(function (e) { return e.tornillo === u.nombre; }); };
+    const bF1 = bocaEn(porTipo.F[0], volteado(porTipo.F[0]));
     const escC = centroDe(unidades.filter(function (u) { return !esLlave(u) && u.paso <= 9 && u.nombre !== "J4" && u.nombre !== "p12"; }), volteado);
-    // B4 y B8, bajo la bandeja: su toma, casi desde arriba (el marco está patas arriba) y apenas corrida hacia el B
-    // anterior, para mirar por delante del borde de la bandeja (0,5 cm delante del tornillo y 5,2 cm por encima de su
-    // cabeza). Por dentro del soporte la tapaba la columna; desde atrás, la pared de la bandeja
-    const eB = function (n) { return g8.filter(function (e) { return e.tornillo === "B" + n; })[0]; };
-    const tomaBajo = function (n, previo) {
-      const F = volteado(nB(n)), d = volteado(nB(previo)).c.clone().sub(F.c); d.y = 0; d.normalize();
-      return { mira: bocaEn(nB(n), F).addScaledVector(d, 0.012), dir: d.multiplyScalar(0.2).add(V(0, 1, 0)), r: 0.05 };
-    };
-    const tb4 = tomaBajo(4, 3), tb8 = tomaBajo(8, 7);
+    // Los vuelos duran 0,9 s del paso: anticipar la llegada local y no cortar el giro anterior.
+    const ANTICIPO8 = 1.0;
+    function antesDelEncaje8(u, previa, cerca) {
+      const rec = r8.find(function (r) { return r.u === u; });
+      const F = volteado(u);
+      const llegada = rec.way.find(function (w) { return w.c.distanceTo(F.c) < cerca; }).t;
+      return Math.max(previa, llegada - ANTICIPO8);
+    }
+    const tomasB = Bs.map(function (u, i) {
+      const F = volteado(u), lado = Math.sign(F.c.x);
+      const previa = i ? encaje8(Bs[i - 1]).giro1 + 0.08 : 5.9;
+      const at = antesDelEncaje8(u, previa, 0.095);
+      if (i === 3 || i === 7) {
+        // Mirar por delante del borde, casi vertical: de lado tapan la columna y la pared de la bandeja.
+        return { at: at, mira: F.c.clone().add(V(0, 0.02, -0.04)), dir: V(0.24 * lado, 2.4, -1), r: 0.10 };
+      }
+      // En las placas de 4 (B9/B10), el travesaño oculta la cabeza si miramos desde atrás.
+      if (i >= 8) return { at: at, mira: F.c.clone().add(V(0, 0.12, -0.01)), dir: V(-0.4 * lado, 1.2, -1), r: 0.145 };
+      return { at: at, mira: bocaEn(u, F).add(V(0, 0.10, 0)), dir: V(-0.45 * lado, 0.85, F.c.z < 0 ? -0.42 : 0.42), r: 0.17 };
+    });
+    const escuadras8 = porTipo.I.map(function (u) { return r8.find(function (r) { return r.u === u; }); });
+    const cI = escuadras8.map(function (r) { return volteado(r.u).c; });
+    const inicioI = escuadras8[0].t0;
+    // Las dos I bajan casi juntas: conservar ambos destinos en el plano trasero y acercarse para las fijaciones.
+    const dosI = { at: inicioI - ANTICIPO8, mira: cI[0].clone().lerp(cI[1], 0.5).add(V(0, 0.17, 0)), dir: V(0, 0.32, 1), r: 0.57 };
+    const tomasG = [0, 2, 4, 6].map(function (j) {
+      const c = cI[j < 4 ? 0 : 1], alTablero = j % 4 === 2;
+      const previa = j ? encaje8(Gesc[j - 1]).giro1 + 0.08 : escuadras8[1].t1 + 0.08;
+      const at = antesDelEncaje8(Gesc[j], previa, 0.15);
+      if (alTablero) {
+        return { at: at, mira: volteado(Gesc[j]).c.clone().add(V(0.008, 0.07, 0.025)), dir: V(0.3 * Math.sign(c.x), 1.15, 1), r: 0.16 };
+      }
+      return { at: at, mira: c.clone().add(V(0, 0.064, 0.057)), dir: V(0.3 * Math.sign(c.x), 0.72, 1), r: 0.18 };
+    });
     SUBPASOS[8] = [{ t0: 0, n: "8.1", corto: "El marco sobre el tablero", txt: "Pon el tablero boca abajo y el marco patas arriba encima." },
       { t0: tB - 0.3, n: "8.2", corto: "Tornillos <span class='pz'>B</span>", txt: "Fija el marco al tablero con los 10 tornillos <span class='pz'>B</span> (M6×16), con la llave <span class='pz'>L</span>." },
       { t0: t11 - 0.2, n: "8.3", corto: "El control <span class='pz pz2'>11</span>", txt: "Pon el control <span class='pz pz2'>11</span> y fíjalo con 2 tornillos <span class='pz'>F</span> (M4×12) y la llave <span class='pz'>M</span>." },
-      { t0: tI - 0.2, n: "8.4", corto: "Escuadras <span class='pz'>I</span>", txt: "En cada punta de la bandeja pon una escuadra <span class='pz'>I</span>: 2 tornillos <span class='pz'>G</span> a la bandeja y 2 al tablero." }];
+      { t0: inicioI - 0.2, n: "8.4", corto: "Escuadras <span class='pz'>I</span>", txt: "En cada punta de la bandeja pon una escuadra <span class='pz'>I</span>: 2 tornillos <span class='pz'>G</span> a la bandeja y 2 al tablero." }];
     const p8d = {
       recs: r8,
       tomas: [{ at: 0, mira: V(0, 0.5, -0.5), dir: V(0.35, 0.55, 1), r: 1.25 },
         { at: 5.0, mira: V(escC.x, 0.25, escC.z), dir: V(0.35, 0.8, 1), r: 0.95 },
-        { at: g8[0].t0 - 0.5, mira: bB1, dir: V(0.6, 0.9, 0.35), r: 0.16 },
-        { at: g8[0].t1 + 0.1, mira: V(escC.x, 0.15, escC.z), dir: V(0.3, 0.9, 0.9), r: 0.85 },
-        { at: eB(3).t1 + 0.1, mira: tb4.mira, dir: tb4.dir, r: tb4.r },
-        { at: eB(4).t1 + 0.1, mira: V(escC.x, 0.15, escC.z), dir: V(0.3, 0.9, 0.9), r: 0.85 },
-        { at: eB(7).t1 + 0.1, mira: tb8.mira, dir: tb8.dir, r: tb8.r },
-        { at: eB(8).t1 + 0.1, mira: V(escC.x, 0.15, escC.z), dir: V(0.3, 0.9, 0.9), r: 0.85 },
+        ...tomasB,
         { at: t11 - 0.2, mira: F11.c.clone(), dir: V(0.3, 0.8, 0.9), r: 0.3 },
-        { at: g8[iF].t0 - 0.5, mira: bF1, dir: V(-0.3, 1, 0.7), r: 0.14 },
-        { at: tI - 0.3, mira: cI1, dir: V(0.3, 0.8, -0.9), r: 0.2 },
-        { at: g8[iG].t1 + 0.1, mira: V(escC.x, 0.1, escC.z - 0.25), dir: V(0.3, 0.9, -0.9), r: 0.8 },
+        { at: encaje8(porTipo.F[0]).t0 - 0.5, mira: bF1, dir: V(-0.3, 1, 0.7), r: 0.14 },
+        dosI, ...tomasG,
         { at: tG8 + 0.3, mira: V(escC.x, 0.2, escC.z), dir: V(0.35, 0.8, 1), r: 0.95 }]
     };
     etiquetasDelPaso(p8d, 8); P.push(p8d);
