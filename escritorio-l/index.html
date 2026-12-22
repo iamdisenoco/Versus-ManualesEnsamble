@@ -582,6 +582,42 @@ dialog.lupa::backdrop { background: rgba(0, 0, 0, 0.6); }
 #v40-cuidados ul { margin: 0 0 18px; padding-left: 1.25em; font-size: 1rem; line-height: 1.45; color: #e6edf5; }
 #v40-cuidados li + li { margin-top: 6px; }
 </style>
+<style>
+/* Versus: progreso informativo al pie; la franja tiene su propio espacio, fuera del lienzo. */
+.solo-armado .anim-avance {
+  position: static; flex: 0 0 6px; height: 6px; background: #4e687b;
+  pointer-events: auto; touch-action: none;
+}
+.solo-armado .anim-avance-b { background: #5cc8ff; pointer-events: none; }
+.solo-armado .anim-barra { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.solo-armado .anim-barra .anim-reproducir {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: 116px; min-height: 44px; padding: 0 9px; border-radius: 12px;
+  border: 1px solid #6a8499; background: #202e40; color: #eef2f6;
+  font-size: 0.9375rem; font-weight: 600; touch-action: manipulation;
+}
+.anim-reproducir svg { flex: none; }
+.anim-reproducir[data-marcha="true"] .anim-icono-play,
+.anim-reproducir:not([data-marcha="true"]) .anim-icono-pausa { display: none; }
+.solo-armado .anim-barra .anim-reproducir[aria-disabled="true"] {
+  background: #161d28; color: #b9c6d4; cursor: default;
+}
+.solo-armado :is(.anim-reproducir, .anim-b-info):focus-visible {
+  outline: 3px solid #fff; outline-offset: -3px;
+}
+#anim-centrar.vista-manual {
+  border-color: #5cc8ff; background: #5cc8ff; color: #04131d;
+  box-shadow: inset 0 0 0 1px #04131d;
+}
+/* Las capas existentes conservan el foco; la barra ocupa lo mismo para no variar el encuadre. */
+.anim-marco.con-guia :is(.anim-barra, .anim-panel, .anim-esquina, .vs-vel),
+.anim-marco:has(#v40-hola:not([hidden]), #v40-fin:not([hidden]), #v40-cuidados[open])
+  :is(.anim-barra, .anim-panel, .anim-esquina, .vs-vel) { visibility: hidden; }
+@media (max-width: 699.98px) and (orientation: portrait) {
+  .solo-armado .anim-barra { grid-template-columns: minmax(44px, 1fr) auto minmax(44px, 1fr); }
+  .solo-armado .anim-reproducir { grid-column: 2; grid-row: 2; }
+}
+</style>
 </head>
 <body class="solo-armado">
 <main class="envoltura">
@@ -792,7 +828,7 @@ body { font-synthesis: none; }
         <div class="visor-estado" id="anim-estado">La animación se carga al llegar aquí…</div>
         <div class="guias" id="anim-guias"></div>
       </div>
-      <div class="anim-avance" aria-hidden="true"><div class="anim-avance-b" id="anim-avance"></div></div>
+      <div class="anim-avance" role="progressbar" aria-label="Progreso del paso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="anim-avance-b" id="anim-avance"></div></div>
     </div>
     <div class="anim-panel" id="anim-panel">
       <button type="button" class="boton anim-cerrar" id="anim-cerrar">Cerrar ✕</button>
@@ -820,6 +856,13 @@ body { font-synthesis: none; }
       <button type="button" class="anim-b-info" id="anim-b-info" aria-expanded="false" aria-controls="anim-panel">
         <span class="anim-b-txt" id="anim-b-txt">Paso 0</span><span class="anim-b-n" id="anim-b-n"></span><span class="anim-b-i" aria-hidden="true"><span class="pz">i</span></span>
       </button>
+      <button type="button" class="anim-reproducir" id="anim-reproducir" data-marcha="false" aria-disabled="true"
+        aria-controls="anim-lienzo" title="Reproducción no disponible">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+          <path class="anim-icono-play" d="M4 2v12l10-6z"/>
+          <path class="anim-icono-pausa" d="M3 2h3v12H3zm7 0h3v12h-3z"/>
+        </svg><span>Reproducir</span>
+      </button>
       <button type="button" class="anim-b-flecha fuerte" id="anim-b-sig" aria-label="Paso siguiente"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </nav>
   </div>
@@ -844,13 +887,13 @@ window.zoomSolidWorks = function (o) {
   function zoomHacia(P, k) {
     if (camara.position.distanceTo(P) * k < controles.minDistance * 0.5 && k < 1) return;
     if (camara.position.distanceTo(controles.target) * k > controles.maxDistance && k > 1) return;
-    if (o.alMover) o.alMover();
+    if (k !== 1 && o.alMover) o.alMover();
     camara.position.sub(P).multiplyScalar(k).add(P); controles.target.sub(P).multiplyScalar(k).add(P);
   }
   lienzo.addEventListener("wheel", function (ev) { ev.preventDefault(); zoomHacia(o.puntoBajo(ev.clientX, ev.clientY), Math.exp(Math.max(-60, Math.min(60, ev.deltaY)) * 0.0022)); }, { passive: false });
   const dedos = new Map(); let pinza = null, ancla = null, cuadro = 0;
   lienzo.addEventListener("pointerdown", function (ev) {
-    if (ev.pointerType !== "touch") { controles.enableDamping = true; return; }
+    if (ev.pointerType !== "touch") { controles.enableDamping = !o.reducido; return; }
     controles.enableDamping = false;
     if (o.alTocar) o.alTocar();
     dedos.set(ev.pointerId, [ev.clientX, ev.clientY]); pinza = null; ancla = null;
@@ -932,7 +975,7 @@ window.zoomSolidWorks = function (o) {
   const escena = new THREE.Scene();
   const camara = new THREE.PerspectiveCamera(35, 1, 0.01, 50);
   const controles = new THREE.OrbitControls(camara, lienzo);
-  controles.enableDamping = true; controles.dampingFactor = 0.12; controles.rotateSpeed = 0.6;
+  controles.enableDamping = !reducido; controles.dampingFactor = 0.12; controles.rotateSpeed = 0.6;
   controles.screenSpacePanning = true; controles.minDistance = 0.05; controles.maxDistance = 8;
   controles.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.PAN };
   controles.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
@@ -947,8 +990,8 @@ window.zoomSolidWorks = function (o) {
     const n = camara.getWorldDirection(new THREE.Vector3()), pl = new THREE.Plane().setFromNormalAndCoplanarPoint(n, controles.target);
     const p = new THREE.Vector3(); return rayo.ray.intersectPlane(pl, p) ? p : controles.target.clone();
   }
-  window.zoomSolidWorks({ lienzo: lienzo, camara: camara, controles: controles, puntoBajo: puntoBajo,
-    alMover: function () { vuelo = null; manual = true; } });
+  window.zoomSolidWorks({ lienzo: lienzo, camara: camara, controles: controles, puntoBajo: puntoBajo, reducido: reducido,
+    alMover: marcarVistaManual });
   const pmrem = new THREE.PMREMGenerator(renderer);
   const cuarto = new THREE.Scene();
   cuarto.background = new THREE.Color(0xb8c2cc);
@@ -1142,8 +1185,8 @@ window.zoomSolidWorks = function (o) {
       tarjetas();
       mostrarTarjeta(hola);
     }
-    if (esperando && hola.hidden && guia.hidden) { esperando = false; irParada(0); }
-    if (paso === 0 && enMarcha && TOUR.length && t >= TOUR[0].t0 - 0.05) { enMarcha = false; t = TOUR[0].t0 - 0.05; aplicar(0, t); }
+    if (!guia.hidden) return;
+    if (esperando && hola.hidden) { esperando = false; irParada(0); }
     navegarPintar(paso, t);
     const fin = paso === PASOS.length - 1 && t >= PASOS[paso].dur - 1e-6;
     if (fin && celebra === null) celebra = ahora || performance.now();
@@ -1598,6 +1641,7 @@ window.zoomSolidWorks = function (o) {
     return t < TOUR[0].t0 || reducido ? -1 : TOUR.length;
   }
   function irParada(i) {
+    pausaUsuario = false;
     if (paso !== 0) irPaso(0);
     const P0 = PASOS[0];
     t = TOUR[i].t0 + 0.35; enMarcha = false; manual = false; vuelo = null;
@@ -1653,6 +1697,7 @@ window.zoomSolidWorks = function (o) {
     document.addEventListener("keydown", function (ev) {
       if (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") return;
       if (ev.target.closest && ev.target.closest("input, textarea")) return;
+      if (ev.target.closest && ev.target.closest("#vs-vel-menu")) return;
       if (!document.body.classList.contains("solo-armado") || !PASOS.length) return;
       if (avanzar(ev.key === "ArrowRight" ? 1 : -1)) ev.stopImmediatePropagation();
     }, true);
@@ -2790,6 +2835,94 @@ window.zoomSolidWorks = function (o) {
 
   /* ---------- cámara: cada paso trae sus tomas; si la persona toca el modelo, la cámara es suya hasta el próximo paso ---------- */
   let manual = false, toma = 0, vuelo = null;
+  /* ---------- progreso, reproducción y vista manual ---------- */
+  const bReproducir = document.getElementById("anim-reproducir");
+  const etiquetaReproducir = bReproducir.querySelector("span");
+  const bCentrar = document.getElementById("anim-centrar");
+  const pista = avance.parentElement;
+  const capas = sec.querySelectorAll("#v40-hola, #anim-gestos, #v40-fin, #v40-cuidados");
+  const avisoPausa = document.getElementById("vs-pausa");
+  let pausaUsuario = false, actualizandoCamara = false, guiaDesde = null;
+  let reencuadrePendiente = false;
+
+  function capaVisible() {
+    for (const el of capas) {
+      if (el.id === "v40-cuidados" ? el.hasAttribute("open") : !el.hidden) return true;
+    }
+    return false;
+  }
+  function limiteReproduccion(p) {
+    if (paso !== 0 || !TOUR.length) return p.dur;
+    // Reproducir puede completar el movimiento de la pieza actual; solo la flecha cambia de pieza.
+    const i = paradaActual();
+    if (i < 0) return TOUR[0].t0 - 0.05;
+    if (i < TOUR.length) return Math.min(p.dur, TOUR[i].t1 - 0.001);
+    return p.dur;
+  }
+  function bloqueoReproduccion() {
+    if (!PASOS.length || capaVisible()) return "Reproducción no disponible";
+    if (reducido) return "Movimiento reducido: usa las flechas para ver cada paso";
+    if (avisoPausa && !avisoPausa.hidden) return "Sigue con la flecha Siguiente";
+    if (t >= limiteReproduccion(PASOS[paso])) return "Usa las flechas para cambiar de pieza o paso";
+    return "";
+  }
+  function pintarReproduccion() {
+    const bloqueo = bloqueoReproduccion();
+    const marcha = !bloqueo && enMarcha;
+    const texto = marcha ? "Pausar" : "Reproducir";
+    if (etiquetaReproducir.textContent !== texto) {
+      etiquetaReproducir.textContent = texto;
+      bReproducir.dataset.marcha = String(marcha);
+    }
+    if (bReproducir.title !== bloqueo) bReproducir.title = bloqueo;
+    const disabled = String(!!bloqueo);
+    if (bReproducir.getAttribute("aria-disabled") !== disabled) bReproducir.setAttribute("aria-disabled", disabled);
+  }
+  bReproducir.addEventListener("click", function () {
+    if (bloqueoReproduccion()) return;
+    pausaUsuario = enMarcha;
+    enMarcha = !pausaUsuario;
+    if (enMarcha) antes = 0;   // el primer cuadro no cobra tiempo de la pausa
+    pintarReproduccion();
+  });
+  function pintarProgreso() {
+    const p = PASOS[paso];
+    const pct = p.dur > 0 ? Math.max(0, Math.min(100, 100 * t / p.dur)) : 100;
+    const ancho = Math.round(pct * 10) / 10 + "%";
+    if (avance.style.width !== ancho) avance.style.width = ancho;
+    const entero = String(Math.floor(pct));
+    if (pista.getAttribute("aria-valuenow") !== entero) pista.setAttribute("aria-valuenow", entero);
+  }
+
+  function pintarCentrar() {
+    if (manual === bCentrar.classList.contains("vista-manual")) return;
+    bCentrar.classList.toggle("vista-manual", manual);
+    if (manual) bCentrar.setAttribute("aria-description", "La vista se movió. Vuelve a la toma de este momento.");
+    else bCentrar.removeAttribute("aria-description");
+  }
+  function marcarVistaManual() {
+    if (!PASOS.length || manual || capaVisible()) return;
+    vuelo = null; manual = true;
+    pintarCentrar();
+  }
+  // OrbitControls emite «change» al orbitar/desplazar de verdad, no al posar el cursor o pulsar.
+  // Se excluyen las actualizaciones propias del guion, el reencuadre y la inercia en cada cuadro.
+  function actualizarCamara() {
+    actualizandoCamara = true;
+    try { controles.update(); } finally { actualizandoCamara = false; }
+  }
+  controles.addEventListener("change", function () {
+    if (!actualizandoCamara) marcarVistaManual();
+  });
+  window.addEventListener("keydown", function (ev) {
+    if (ev.key === "Tab" && !guia.hidden && (!hola || hola.hidden)) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      guia.focus({ preventScroll: true });
+      return;
+    }
+    if (!capaVisible() || ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+  }, true);
   /* ---------- pausas con mensaje: la animación espera la flecha › (Jon, 23-nov) ---------- */
   const PAUSAS = {"2.4": {"titulo": "Afloja los cuatro tornillos", "texto": "Aflójalos con la llave <span class=\"pz\">I</span>, sin desenroscarlos del todo, y ajusta el ancho del marco como muestra la flecha."}, "3.3": {"titulo": "Desenrosca la perilla", "texto": "Gira la perilla de <span class=\"pz\">7</span> como indica la flecha, hasta que la varilla <span class=\"pz\">6</span> se pueda estirar."}, "3.5": {"titulo": "Enrosca la perilla", "texto": "Gira la perilla de <span class=\"pz\">7</span> al otro lado, como indica la flecha, hasta que quede firme."}};
   let pausa = null;
@@ -2824,7 +2957,7 @@ window.zoomSolidWorks = function (o) {
   }, true);
   window.addEventListener("keydown", function (ev) {
     if (!pausa) return;
-    if (ev.target && ev.target.closest && ev.target.closest("input, textarea")) return;
+    if (ev.target && ev.target.closest && ev.target.closest("input, textarea, #vs-vel-menu")) return;
     if (ev.key === "ArrowRight") { ev.stopImmediatePropagation(); ev.preventDefault(); seguirPausa(); }
     else if (ev.key === "ArrowLeft") ocultarPausa();
   }, true);
@@ -2871,17 +3004,16 @@ window.zoomSolidWorks = function (o) {
   function volarA(tm, ya) {
     const d = destino(tm);
     camara.near = 0.005; camara.far = 30; camara.updateProjectionMatrix();
-    if (ya) { vuelo = null; camara.position.copy(d.p); controles.target.copy(d.m); controles.update(); return; }
+    if (ya) { vuelo = null; camara.position.copy(d.p); controles.target.copy(d.m); actualizarCamara(); return; }
     vuelo = { p0: camara.position.clone(), m0: controles.target.clone(), p1: d.p, m1: d.m, s: 0 };
   }
-  ["pointerdown", "wheel"].forEach(function (ev) { lienzo.addEventListener(ev, function () { manual = true; vuelo = null; }, { passive: true }); });
 
   function irPaso(k) {
     // se acota antes de todo: con el modelo cargando, varios «Siguiente» seguidos no pueden pasar del último paso
     paso = Math.max(0, Math.min(N_PASOS - 1, k));
     if (!PASOS.length) { pintarMando(); return; }
     pintarMando();
-    manual = false; toma = 0; vuelo = null;
+    pausaUsuario = false; manual = false; toma = 0; vuelo = null;
     t = reducido ? PASOS[paso].dur : 0;
     if (reducido) {
       const tm = PASOS[paso].tomas; volarA(tm[tm.length - 1], true); toma = tm.length;
@@ -2907,6 +3039,7 @@ window.zoomSolidWorks = function (o) {
   new IntersectionObserver(function (es) { guiaEnPantalla = es.some(aMedias); },
     { threshold: 0.5 }).observe(lienzo);
   function abrirGuia(aMano) {
+    if (guiaDesde === null) guiaDesde = performance.now();
     guia.dataset.modo = window.matchMedia && window.matchMedia("(pointer: coarse)").matches ? "tactil" : "mouse";
     vueltasGuia = 0; fotograma(1); guia.hidden = false; marco.classList.add("con-guia");
     // el foco solo se mueve si la abrió la persona con «?»: abierta sola, no le roba el foco al teclado ni al lector
@@ -2932,9 +3065,18 @@ window.zoomSolidWorks = function (o) {
   function cerrarGuia() {
     clearInterval(relojGuia);
     if (guia.hidden) return;
+    const devolverFocoGuia = document.activeElement === guia;
+    // Conserva tanto la pausa del usuario como lo ya transcurrido de la celebración.
+    antes = 0;
+    if (guiaDesde !== null && celebra !== null) celebra += performance.now() - guiaDesde;
+    guiaDesde = null;
     guia.hidden = true; marco.classList.remove("con-guia");
     try { localStorage.setItem(CLAVE_GUIA, "1"); } catch (e) { /* sin almacenamiento: la próxima vez sale otra vez */ }
-    if (document.activeElement === guia) bAyuda.focus({ preventScroll: true });
+    if (devolverFocoGuia) bAyuda.focus({ preventScroll: true });
+    if (reencuadrePendiente) {
+      reencuadrePendiente = false;
+      if (!manual) reencuadrar();
+    }
   }
   bAyuda.addEventListener("click", function () { abrirGuia(true); });
   function centrar() {
@@ -2946,12 +3088,13 @@ window.zoomSolidWorks = function (o) {
     // Descarta la inercia pendiente para que la cámara termine en la toma.
     const amortiguado = controles.enableDamping;
     controles.enableDamping = false;
-    controles.update();
+    actualizarCamara();
     controles.enableDamping = amortiguado;
-    volarA(tm[n === 0 ? 0 : n - 1], reducido);
+    volarA(tm[n === 0 ? 0 : n - 1], true);
+    pintarCentrar();
     toma = Math.max(1, n);
   }
-  document.getElementById("anim-centrar").addEventListener("click", centrar);
+  bCentrar.addEventListener("click", centrar);
   guia.addEventListener("click", cerrarGuia);
   // abierta sola el foco no está en ella: Escape se escucha en el documento, sin mover el foco
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !guia.hidden && document.activeElement !== guia) { ev.stopImmediatePropagation(); cerrarGuia(); } }, true);
@@ -2960,6 +3103,7 @@ window.zoomSolidWorks = function (o) {
   function reencuadrar() {
     requestAnimationFrame(function () {
       tamano();
+      if (!guia.hidden) { reencuadrePendiente = true; return; }
       if (PASOS.length && !manual) { const tm = PASOS[paso].tomas; volarA(tm[Math.max(0, Math.min(tm.length, toma) - 1)], true); }
     });
   }
@@ -3130,20 +3274,25 @@ window.zoomSolidWorks = function (o) {
   let aLaVista = false, antes = 0;
   function bucle(ahora) {
     requestAnimationFrame(bucle);
+    if (!guia.hidden) {
+      if (aLaVista && PASOS.length) renderer.render(escena, camara);
+      return;
+    }
     const dt = Math.min(0.1, (ahora - (antes || ahora)) / 1000); antes = ahora;
     if (!aLaVista || !PASOS.length) return;
-    const p = PASOS[paso];
-    if (enMarcha && t < p.dur) { const tn = Math.min(p.dur, t + dt * VEL), pa = pausaEntre(paso, t, tn); if (pa) { t = pa.t; enMarcha = false; mostrarPausa(pa); } else t = tn; aplicar(paso, t); }
-    if (!manual && !reducido) {
+    const p = PASOS[paso], limite = limiteReproduccion(p);
+    if (enMarcha && t < limite) { const tn = Math.min(limite, t + dt * VEL), pa = pausaEntre(paso, t, tn); if (pa) { t = pa.t; enMarcha = false; mostrarPausa(pa); } else t = tn; aplicar(paso, t); }
+    if (t >= limite) enMarcha = false;
+    if (!manual && !reducido && !pausaUsuario) {
       while (toma < p.tomas.length && p.tomas[toma].at <= t) { volarA(p.tomas[toma], false); toma++; }
     }
-    if (vuelo) {
+    if (vuelo && !pausaUsuario) {
       vuelo.s = Math.min(1, vuelo.s + dt * VEL / 0.9); const k = suave(vuelo.s);
       camara.position.lerpVectors(vuelo.p0, vuelo.p1, k); controles.target.lerpVectors(vuelo.m0, vuelo.m1, k);
       if (vuelo.s >= 1) vuelo = null;
     }
-    avance.style.width = (100 * t / p.dur).toFixed(1) + "%";
-    controles.update();
+    pintarProgreso(); pintarReproduccion(); pintarCentrar();
+    actualizarCamara();
     renderer.render(escena, camara);
     pintarEtiquetas();
   }
